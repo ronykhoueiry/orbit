@@ -1,35 +1,16 @@
-# Setting up Onhand's backend
+# Setting up Onhand
 
-Most of this Claude does through the Supabase connector. The steps marked **Rony** need you.
+## Done by Claude (no action needed)
+- Supabase project **onhand** (free plan, Frankfurt, ref `xkiyfosvygxquqhgpjaq`).
+- Tables with owner-only row level security, private `vault` file bucket (`0001_init.sql`).
+- Push keys made and kept on the server; cron secret made in Vault; morning job every 15 minutes (`0002_server_secrets_and_schedule.sql`).
+- Six edge functions deployed: capture, ask, read-file, bank-sms, push-key, morning-summary.
+- The app's public Supabase address and key are in `.env.production` (both are public by design), so the build needs no repo variables.
 
-## 1. Create the Supabase project — Rony (free)
-supabase.com → New project → name **onhand**, region **Frankfurt (eu-central-1)** (closest to the UAE on the free plan).
-Your organization is on the free plan and has one project, so a second one is free.
-Or tell Claude "create the Supabase project" and it will do it through the connector.
-
-## 2. Schema, storage, functions — Claude
-- Apply `supabase/migrations/0001_init.sql` (tables, row level security, private `vault` bucket).
-- Deploy the five edge functions; `bank-sms` and `morning-summary` with JWT verification off (they check their own secrets).
-- Generate VAPID keys for push and set function secrets: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `CRON_SECRET`.
-- Store `onhand_project_url` and `onhand_cron_secret` in Vault, then apply `0002_schedule.sql`.
-- Auth → URL configuration: site URL `https://ronykhoueiry.github.io/onhand/`.
-
-## 3. Claude API key — Rony (costs money, pay as you go)
-console.anthropic.com → API keys → create a key, then in Supabase: Edge Functions → Secrets → add
-`ANTHROPIC_API_KEY`. Never paste it in chat. Until it is set, Onhand still works: capture uses a
-built-in sorter and Ask opens things by name, but Claude answers, ticket reading and bank-text parsing wait.
-Optional: secret `CLAUDE_MODEL` changes the model (default `claude-opus-5-5`).
-
-## 4. Publish the app — Rony (free)
-GitHub repo **onhand** → Settings → Pages → Source: **GitHub Actions**.
-Settings → Secrets and variables → Actions → **Variables**: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`,
-`VITE_VAPID_PUBLIC_KEY` (Claude gives you the three values; all are public).
-The app is then at https://ronykhoueiry.github.io/onhand/ — open it in Chrome on the phone → menu → **Add to Home screen**.
-
-## 5. On the phone — Rony
-1. Sign in with your email link.
-2. Settings → Notifications → **Turn on**.
-3. Docs → **Set up unlock** (fingerprint or face).
-4. MacroDroid (bank texts): Settings → Bank texts shows the address and token. Macro: trigger *SMS received* (from your banks) →
-   action *HTTP Request*: POST, content type `application/json`, body `{"text": "[sms_message]", "from": "[sms_number]"}`,
-   header `x-onhand-token: <your token>`.
+## Steps only Rony can do
+1. **GitHub repo** (free): github.com/new → name `onhand`, Public, no README → Create. Then tell Claude, which pushes the code.
+2. **Turn on Pages** (free): repo → Settings → Pages → Source: **GitHub Actions**. The app appears at https://ronykhoueiry.github.io/onhand/.
+3. **Sign-in address** (free): Supabase dashboard → Authentication → URL Configuration → Site URL `https://ronykhoueiry.github.io/onhand/`, and add the same under Redirect URLs.
+4. **Claude API key** (costs money, pay as you go): console.anthropic.com → API Keys → Create. In Supabase → Edge Functions → Secrets add `ANTHROPIC_API_KEY`. Never paste it in chat. Until then the app works with its built-in sorter; Claude answers, ticket reading and bank-text parsing wait. Optional secret `CLAUDE_MODEL` (default `claude-opus-5-5`).
+5. **On the phone**: open the app in Chrome → menu → Add to Home screen → sign in with the email link → Settings → Notifications → Turn on → Docs → Set up unlock.
+6. **MacroDroid** (bank texts): Settings → Bank texts shows the address and token. Macro: trigger *SMS received* (your banks) → action *HTTP Request*: POST, content type `application/json`, body `{"text": "[sms_message]", "from": "[sms_number]"}`, header `x-onhand-token: <your token>`.

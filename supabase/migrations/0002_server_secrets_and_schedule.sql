@@ -22,7 +22,7 @@ revoke all on function public.cron_secret_ok(text) from public, anon, authentica
 grant execute on function public.cron_secret_ok(text) to service_role;
 
 create extension if not exists pg_cron;
-create extension if not exists pg_net;
+create extension if not exists pg_net schema extensions;
 
 select cron.schedule(
   'onhand-morning-summary',
