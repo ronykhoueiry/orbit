@@ -90,7 +90,7 @@ function Shell() {
     case 'lists': screen = <Lists listId={arg} />; break;
     case 'notes': screen = <Notes />; break;
     case 'expiry': screen = <Expiry />; break;
-    case 'settings': screen = <Settings theme={theme} setTheme={setTheme} />; break;
+    case 'prefs': screen = <Settings theme={theme} setTheme={setTheme} />; break;
     default: screen = <Home country={country} />;
   }
 

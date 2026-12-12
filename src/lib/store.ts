@@ -13,6 +13,13 @@ const TABLES: TableName[] = ['tasks', 'meetings', 'expenses', 'notes', 'lists', 
 const LS_KEY = 'onhand:data:v1';
 const LS_SETTINGS = 'onhand:settings:v1';
 
+// Storage can be missing or throw (private mode, sandboxed previews): never let that break the app.
+const ls = {
+  get: (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* memory only */ } },
+  del: (k: string) => { try { localStorage.removeItem(k); } catch { /* ignore */ } },
+};
+
 const emptyData = (): Data => ({ tasks: [], meetings: [], expenses: [], notes: [], lists: [], list_items: [], documents: [] });
 
 export const defaultSettings = (): Settings => ({
@@ -36,18 +43,18 @@ export const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random(
 
 function saveLocal() {
   if (supabase) return;
-  localStorage.setItem(LS_KEY, JSON.stringify(data));
+  ls.set(LS_KEY, JSON.stringify(data));
 }
 
 /** Load everything. Call once at start, and again after sign-in. */
 export async function loadAll(): Promise<void> {
   if (!supabase) {
-    const raw = localStorage.getItem(LS_KEY);
+    const raw = ls.get(LS_KEY);
     data = raw ? { ...emptyData(), ...JSON.parse(raw) } : sampleData();
     if (!raw) saveLocal();
-    const s = localStorage.getItem(LS_SETTINGS);
+    const s = ls.get(LS_SETTINGS);
     settings = s ? { ...defaultSettings(), ...JSON.parse(s) } : defaultSettings();
-    if (!s) localStorage.setItem(LS_SETTINGS, JSON.stringify(settings));
+    if (!s) ls.set(LS_SETTINGS, JSON.stringify(settings));
     emit();
     return;
   }
@@ -100,13 +107,13 @@ export async function remove(table: TableName, id: string): Promise<void> {
 export async function saveSettings(patch: Partial<Settings>): Promise<void> {
   settings = { ...settings, ...patch };
   emit();
-  if (!supabase) { localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); return; }
+  if (!supabase) { ls.set(LS_SETTINGS, JSON.stringify(settings)); return; }
   const { data: u } = await supabase.auth.getUser();
   if (u.user) await supabase.from('settings').upsert({ user_id: u.user.id, ...settings });
 }
 
 /** Demo only: wipe local data back to the sample set. */
-export function resetDemo() { localStorage.removeItem(LS_KEY); localStorage.removeItem(LS_SETTINGS); void loadAll(); }
+export function resetDemo() { ls.del(LS_KEY); ls.del(LS_SETTINGS); void loadAll(); }
 
 /** Re-render on any store change. */
 export function useStore(): number {

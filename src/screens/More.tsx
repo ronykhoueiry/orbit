@@ -15,13 +15,13 @@ export function More({ country }: { country: Country }) {
     { href: '#money', label: 'Money', sub: `AED ${Math.round(spent).toLocaleString()} this month`, icon: Wallet, tone: 'violet' },
     { href: '#travel', label: 'Travel', sub: `In ${COUNTRY[country].name}`, icon: Plane, tone: 'blue' },
     { href: '#meetings', label: 'Meetings', sub: `${upcoming} coming up`, icon: Video, tone: 'blue' },
-    { href: '#lists', label: 'Lists', sub: `${all('lists').length} lists`, icon: ListChecks, tone: 'green' },
-    { href: '#notes', label: 'Notes', sub: `${all('notes').length} notes`, icon: StickyNote, tone: 'grey' },
+    { href: '#lists', label: 'Lists', sub: `${all('lists').length} ${all('lists').length === 1 ? 'list' : 'lists'}`, icon: ListChecks, tone: 'green' },
+    { href: '#notes', label: 'Notes', sub: `${all('notes').length} ${all('notes').length === 1 ? 'note' : 'notes'}`, icon: StickyNote, tone: 'grey' },
     { href: '#expiry', label: 'Expiry watch', sub: expiring ? `${expiring} within 90 days` : 'All fine', icon: ShieldAlert, tone: 'amber' },
   ];
   return (
     <div className="screen">
-      <Header title="More" right={<a className="icon-btn" href="#settings" aria-label="Settings"><Cog size={21} /></a>} />
+      <Header title="More" right={<a className="icon-btn" href="#prefs" aria-label="Settings"><Cog size={21} /></a>} />
       <div className="tiles">
         {tiles.map((t) => (
           <a key={t.href} href={t.href} className="tile">

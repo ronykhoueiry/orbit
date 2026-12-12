@@ -6,7 +6,7 @@ const H = 100;
 // Bar background with a smooth notch cut around the raised Ask button.
 const NOTCH = `M0 0 H${W / 2 - 52} C${W / 2 - 38} 0 ${W / 2 - 38} 38 ${W / 2} 38 C${W / 2 + 38} 38 ${W / 2 + 38} 0 ${W / 2 + 52} 0 H${W} V${H} H0 Z`;
 
-const MORE = ['more', 'money', 'travel', 'meetings', 'lists', 'notes', 'expiry', 'settings'];
+const MORE = ['more', 'money', 'travel', 'meetings', 'lists', 'notes', 'expiry', 'prefs'];
 
 export function BottomBar({ route, onAskTap, onHoldStart, onHoldEnd, listening }: {
   route: string; onAskTap: () => void; onHoldStart: () => void; onHoldEnd: () => void; listening: boolean;
