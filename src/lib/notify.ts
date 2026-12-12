@@ -2,7 +2,12 @@
 // (edge function "morning-summary"), so they arrive even when the app is closed.
 import { supabase } from './supabase';
 
-const VAPID = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined;
+/** The server makes the push key pair itself; the app asks for the public half. */
+async function publicKey(): Promise<string> {
+  const { data, error } = await supabase!.functions.invoke('push-key', { method: 'GET' });
+  if (error || !data?.publicKey) throw error ?? new Error('no key');
+  return data.publicKey as string;
+}
 
 function keyBytes(base64: string) {
   const pad = '='.repeat((4 - (base64.length % 4)) % 4);
@@ -11,14 +16,14 @@ function keyBytes(base64: string) {
 }
 
 export const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-export const pushReady = () => pushSupported() && !!VAPID && !!supabase;
+export const pushReady = () => pushSupported() && !!supabase;
 
 export async function enablePush(): Promise<'on' | 'denied' | 'unavailable'> {
   if (!pushReady()) return 'unavailable';
   const perm = await Notification.requestPermission();
   if (perm !== 'granted') return 'denied';
   const reg = await navigator.serviceWorker.ready;
-  const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID!) }));
+  const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(await publicKey()) }));
   const json = sub.toJSON();
   await supabase!.from('push_subscriptions').upsert({
     endpoint: json.endpoint, p256dh: json.keys?.p256dh, auth: json.keys?.auth,

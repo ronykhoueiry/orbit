@@ -3,13 +3,11 @@
 //  - reminders on the day they are due (at their time if set),
 //  - long-term reminders when they come into view (14 days before),
 //  - expiry warnings at 90, 30 and 7 days.
-import webpush from 'npm:web-push@3';
 import { admin, json } from '../_shared/common.ts';
+import { vapidKeys, webpush } from '../_shared/push.ts';
 
 const EXPIRY_STEPS = [90, 30, 7];
 const REVEAL_DAYS = 14;
-
-webpush.setVapidDetails(Deno.env.get('VAPID_SUBJECT') ?? 'mailto:onhand@example.com', Deno.env.get('VAPID_PUBLIC_KEY')!, Deno.env.get('VAPID_PRIVATE_KEY')!);
 
 function localParts(tz: string, now = new Date()) {
   const f = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
@@ -21,8 +19,11 @@ const daysBetween = (a: string, b: string) => Math.round((new Date(b + 'T12:00:0
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 Deno.serve(async (req) => {
-  if (req.headers.get('x-cron-secret') !== Deno.env.get('CRON_SECRET')) return json({ error: 'forbidden' }, 403);
   const db = admin();
+  const { data: ok } = await db.rpc('cron_secret_ok', { s: req.headers.get('x-cron-secret') ?? '' });
+  if (ok !== true) return json({ error: 'forbidden' }, 403);
+  const keys = await vapidKeys(db);
+  webpush.setVapidDetails('https://ronykhoueiry.github.io/onhand/', keys.publicKey, keys.privateKey);
   const { data: subs } = await db.from('push_subscriptions').select('*');
   let sent = 0;
 

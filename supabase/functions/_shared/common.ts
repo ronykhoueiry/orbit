@@ -13,7 +13,8 @@ export const json = (body: unknown, status = 200) =>
 
 /** The model is a setting (secret CLAUDE_MODEL) so it can be changed without a deploy. */
 export const MODEL = Deno.env.get('CLAUDE_MODEL') ?? 'claude-opus-5-5';
-export const claude = new Anthropic(); // reads ANTHROPIC_API_KEY from the function's secrets
+// Built even before the key is set, so functions start; calls then fail and the app uses its built-in fallback.
+export const claude = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') ?? 'not-set' });
 
 /** Service-role client: only for server jobs (bank texts, daily notifications). */
 export const admin = () => createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);

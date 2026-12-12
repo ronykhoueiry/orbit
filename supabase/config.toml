@@ -12,3 +12,7 @@ verify_jwt = false
 # Called by pg_cron with a shared secret header.
 [functions.morning-summary]
 verify_jwt = false
+
+# Public push key; no sign-in needed.
+[functions.push-key]
+verify_jwt = false

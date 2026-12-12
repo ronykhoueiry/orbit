@@ -104,7 +104,7 @@ create table public.settings (
   travel_override text check (travel_override in ('UAE', 'KSA', 'LB')),
   morning_time time not null default '07:00',
   -- secret MacroDroid sends with bank texts; readable only by its owner
-  ingest_token text not null unique default encode(gen_random_bytes(24), 'hex'),
+  ingest_token text not null unique default encode(extensions.gen_random_bytes(24), 'hex'),
   updated_at timestamptz
 );
 
