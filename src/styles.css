@@ -165,6 +165,8 @@ svg { flex-shrink: 0; }
 /* Listening overlay */
 .listen { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: fade .2s; text-align: center; padding: 30px; }
 .listen .orb { width: 96px; height: 96px; border-radius: 50%; background: var(--green); margin: 0 auto 22px; display: grid; place-items: center; color: #fff; animation: pulse 1.2s infinite; }
+.listen .orb.off { background: var(--surface-2, #e5e7eb); color: var(--muted, #6b7280); animation: none; }
+.ask-btn { -webkit-touch-callout: none; }
 .listen .heard { font-size: 22px; font-weight: 560; min-height: 64px; max-width: 420px; }
 .listen .hint { color: var(--muted); font-size: 14px; margin-top: 12px; }
 

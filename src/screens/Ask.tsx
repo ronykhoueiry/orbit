@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, Mic, Paperclip, ExternalLink, FileText, CheckCircle2, StickyNote, Video, Sparkles } from 'lucide-react';
 import { askClaude, continueInClaude, isQuestion, lookup, type Turn } from '../lib/ask';
 import { addFile } from '../lib/files';
-import { startListening, voiceSupported } from '../lib/voice';
-import { go } from '../components/ui';
+import { startListening, voiceErrorText, voiceSupported } from '../lib/voice';
+import { go, toast } from '../components/ui';
 
 const KIND_ICON = { document: FileText, task: CheckCircle2, note: StickyNote, meeting: Video };
 
@@ -38,7 +38,7 @@ export function Ask({ pending, onPendingUsed, onCapture }: { pending: string | n
   const mic = () => {
     if (listening) { stop.current?.(); return; }
     setListening(true);
-    stop.current = startListening((t, final) => { setText(t); if (final && t) void send(t); }, () => setListening(false));
+    stop.current = startListening((t, final) => { setText(t); if (final && t) void send(t); }, (err) => { setListening(false); const m = voiceErrorText(err); if (m) toast(m); });
   };
 
   const onFile = async (f?: File) => {

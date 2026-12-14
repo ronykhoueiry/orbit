@@ -7,7 +7,7 @@ import { getSettings, loadAll, useStore } from './lib/store';
 import { currentCountry } from './lib/country';
 import { refreshRates } from './lib/rates';
 import { isQuestion } from './lib/ask';
-import { startListening, voiceSupported } from './lib/voice';
+import { startListening, voiceErrorText, voiceSupported } from './lib/voice';
 import { supabase } from './lib/supabase';
 import { Home } from './screens/Home';
 import { Tasks } from './screens/Tasks';
@@ -59,24 +59,28 @@ function Shell() {
   const [pendingAsk, setPendingAsk] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
   const [heard, setHeard] = useState('');
+  const [voiceErr, setVoiceErr] = useState<string | null>(null);
   const stop = useRef<() => void>();
   const s = getSettings();
   const country = currentCountry(s.home_country, s.travel_override);
 
-  // Hold the green button: speak; release: questions go to Ask, everything else is captured.
+  // Hold the green button: listening opens and stays open until you pause or tap Done
+  // (lifting the finger does not stop it: Android often cancels long presses on its own).
+  // Questions then go to Ask; everything else is captured.
   const holdStart = () => {
     if (!voiceSupported) { go('#ask'); return; }
-    setHeard(''); setListening(true);
+    if (listening) return;
+    setHeard(''); setVoiceErr(null); setListening(true);
     stop.current = startListening((t, final) => {
       setHeard(t);
-      if (final) {
+      if (final && t) {
         setListening(false);
-        if (!t) return;
         if (isQuestion(t)) { setPendingAsk(t); go('#ask'); } else setCapture(t);
       }
-    }, () => setListening(false));
+    }, (err) => { const msg = voiceErrorText(err); if (msg) setVoiceErr(msg); else setListening(false); });
   };
-  const holdEnd = () => stop.current?.();
+  const doneListening = () => { if (voiceErr) { setListening(false); setVoiceErr(null); } else stop.current?.(); };
+  const cancelListening = () => { stop.current = undefined; setListening(false); setVoiceErr(null); };
 
   let screen;
   switch (route) {
@@ -97,10 +101,19 @@ function Shell() {
   return (
     <div className="app">
       <main key={route}>{screen}</main>
-      <BottomBar route={route} listening={listening} onAskTap={() => go('#ask')} onHoldStart={holdStart} onHoldEnd={holdEnd} />
+      <BottomBar route={route} listening={listening} onAskTap={() => go('#ask')} onHoldStart={holdStart} />
       {listening && (
-        <div className="listen" onPointerUp={holdEnd}>
-          <div><div className="orb"><Mic size={40} /></div><div className="heard">{heard || 'Listening…'}</div><div className="hint">Release to finish. Ask a question or say what to add.</div></div>
+        <div className="listen" role="dialog" aria-label="Listening">
+          <div>
+            <div className={`orb ${voiceErr ? 'off' : ''}`}><Mic size={40} /></div>
+            <div className="heard">{voiceErr ?? (heard || 'Listening…')}</div>
+            {!voiceErr && <div className="hint">Speak, then pause or tap Done. Ask a question or say what to add.</div>}
+            <div className="row" style={{ justifyContent: 'center', gap: 10, marginTop: 22 }}>
+              <button className="btn soft" onClick={cancelListening}>Cancel</button>
+              {voiceErr ? <button className="btn primary" onClick={() => { cancelListening(); setTimeout(holdStart, 50); }}>Try again</button>
+                : <button className="btn primary" onClick={doneListening}>Done</button>}
+            </div>
+          </div>
         </div>
       )}
       <CaptureSheet text={capture} country={country} onDone={() => setCapture(null)} />

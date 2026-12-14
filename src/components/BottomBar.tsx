@@ -8,22 +8,24 @@ const NOTCH = `M0 0 H${W / 2 - 52} C${W / 2 - 38} 0 ${W / 2 - 38} 38 ${W / 2} 38
 
 const MORE = ['more', 'money', 'travel', 'meetings', 'lists', 'notes', 'expiry', 'prefs'];
 
-export function BottomBar({ route, onAskTap, onHoldStart, onHoldEnd, listening }: {
-  route: string; onAskTap: () => void; onHoldStart: () => void; onHoldEnd: () => void; listening: boolean;
+export function BottomBar({ route, onAskTap, onHoldStart, listening }: {
+  route: string; onAskTap: () => void; onHoldStart: () => void; listening: boolean;
 }) {
   const timer = useRef<number>();
   const held = useRef(false);
   const down = (e: React.PointerEvent) => {
-    (e.target as Element).setPointerCapture?.(e.pointerId);
+    try { (e.currentTarget as Element).setPointerCapture?.(e.pointerId); } catch { /* not all phones allow it; the hold still works */ }
     held.current = false;
     timer.current = window.setTimeout(() => { held.current = true; navigator.vibrate?.(15); onHoldStart(); }, 320);
   };
+  // A short tap opens Ask; a hold has already started listening, so lifting the finger does nothing.
   const up = () => {
     clearTimeout(timer.current);
-    if (held.current) onHoldEnd(); else onAskTap();
+    if (!held.current) onAskTap();
     held.current = false;
   };
-  const cancel = () => { clearTimeout(timer.current); if (held.current) onHoldEnd(); held.current = false; };
+  // Android may cancel the press (finger moved, permission prompt): never stop listening because of it.
+  const cancel = () => { clearTimeout(timer.current); held.current = false; };
   const on = (r: string) => (r === 'more' ? MORE.includes(route) : route === r) ? 'on' : '';
 
   return (
