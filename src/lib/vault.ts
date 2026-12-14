@@ -22,8 +22,8 @@ export async function enroll(name: string): Promise<boolean> {
   const cred = (await navigator.credentials.create({
     publicKey: {
       challenge: rand(),
-      rp: { name: 'Onhand' },
-      user: { id: rand(16), name: name || 'onhand', displayName: name || 'Onhand' },
+      rp: { name: 'Orbit' },
+      user: { id: rand(16), name: name || 'orbit', displayName: name || 'Orbit' },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
       timeout: 60000,

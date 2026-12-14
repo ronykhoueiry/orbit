@@ -61,7 +61,7 @@ export function Ask({ pending, onPendingUsed, onCapture }: { pending: string | n
           <div className="card tint-green" style={{ marginBottom: 14 }}>
             <div className="row" style={{ alignItems: 'flex-start' }}>
               <Sparkles size={20} style={{ color: 'var(--green)', marginTop: 2 }} />
-              <div className="small">Ask about anything in Onhand, or just say what to add. Claude only sees what's in this app. Hold the green button anywhere to speak.</div>
+              <div className="small">Ask about anything in Orbit, or just say what to add. Claude only sees what's in this app. Hold the green button anywhere to speak.</div>
             </div>
           </div>
           <div className="suggest">

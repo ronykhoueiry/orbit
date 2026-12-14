@@ -1,4 +1,4 @@
-// Shared bits for Onhand's edge functions.
+// Shared bits for Orbit's edge functions.
 import Anthropic from 'npm:@anthropic-ai/sdk@^1.20';
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 

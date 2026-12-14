@@ -3,7 +3,7 @@ import { zodOutputFormat } from 'npm:@anthropic-ai/sdk@^1.20/helpers/zod';
 import { claude, cors, json, MODEL, userFrom } from '../_shared/common.ts';
 import { Sorted, toCaptured } from '../_shared/sorting.ts';
 
-const SYSTEM = `You sort things a person says into their personal organizer app, Onhand.
+const SYSTEM = `You sort things a person says into their personal organizer app, Orbit.
 He lives in the UAE and also spends time in Lebanon (and later KSA). Dates are day/month.
 Split a line into several items only when it clearly holds several things.
 - task: something to do. reminder: something to be reminded of at a date/time, or anything said with "remind me".

@@ -7,7 +7,7 @@ const esc = (s: string) => s.replace(/[\;,]/g, (m) => '\\' + m).replace(/\n/g, '
 export function meetingToICS(m: Meeting): string {
   const end = m.ends_at ?? new Date(new Date(m.starts_at).getTime() + 3600000).toISOString();
   return [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Onhand//EN', 'BEGIN:VEVENT',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Orbit//EN', 'BEGIN:VEVENT',
     `UID:${m.id}@onhand`, `DTSTAMP:${stamp(new Date().toISOString())}`,
     `DTSTART:${stamp(m.starts_at)}`, `DTEND:${stamp(end)}`, `SUMMARY:${esc(m.title)}`,
     m.location ? `LOCATION:${esc(m.location)}` : '', m.join_url ? `URL:${m.join_url}` : '',

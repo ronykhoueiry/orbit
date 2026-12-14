@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
   const { data: ok } = await db.rpc('cron_secret_ok', { s: req.headers.get('x-cron-secret') ?? '' });
   if (ok !== true) return json({ error: 'forbidden' }, 403);
   const keys = await vapidKeys(db);
-  webpush.setVapidDetails('https://ronykhoueiry.github.io/onhand/', keys.publicKey, keys.privateKey);
+  webpush.setVapidDetails('https://ronykhoueiry.github.io/orbit/', keys.publicKey, keys.privateKey);
   const { data: subs } = await db.from('push_subscriptions').select('*');
   let sent = 0;
 

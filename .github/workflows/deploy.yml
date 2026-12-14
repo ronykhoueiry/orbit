@@ -1,4 +1,4 @@
-# Builds Onhand and publishes it to GitHub Pages on every push to main.
+# Builds Orbit and publishes it to GitHub Pages on every push to main.
 # Repository variables (Settings → Secrets and variables → Actions → Variables):
 #   none needed: the public Supabase address and key are in .env.production
 name: Deploy
@@ -18,7 +18,7 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
-          BASE: /onhand/
+          BASE: /orbit/
       - run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }

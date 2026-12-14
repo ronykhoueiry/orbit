@@ -1,4 +1,4 @@
-// Ask: in-app Claude that only ever sees Onhand's own data (sent with each question).
+// Ask: in-app Claude that only ever sees Orbit's own data (sent with each question).
 // Short lookups such as "EID" or "passport" open the matching item straight away, no Claude call.
 import { all } from './store';
 import { callFunction } from './supabase';
@@ -33,7 +33,7 @@ export function isQuestion(text: string): boolean {
   return t.split(/\s+/).length <= 2 && lookup(t).length > 0; // "EID", "passport"
 }
 
-/** Only Onhand data, trimmed — never anything from outside the app. */
+/** Only Orbit data, trimmed — never anything from outside the app. */
 export function snapshot() {
   return {
     today: todayISO(),
@@ -58,14 +58,14 @@ export async function askClaude(history: Turn[], question: string): Promise<stri
     return r.answer;
   } catch {
     const hits = lookup(question);
-    if (hits.length) return `Here is what I found in Onhand: ${hits.map((h) => h.title).join(', ')}.`;
-    return 'Claude answers will work once Onhand is connected to its server. For now I can open things by name — try "EID" or "passport".';
+    if (hits.length) return `Here is what I found in Orbit: ${hits.map((h) => h.title).join(', ')}.`;
+    return 'Claude answers will work once Orbit is connected to its server. For now I can open things by name — try "EID" or "passport".';
   }
 }
 
 /** Hands the conversation to Claude (Duet) with the context pasted in. */
 export function continueInClaude(history: Turn[]): string {
-  const text = history.map((t) => `${t.role === 'user' ? 'Me' : 'Onhand'}: ${t.text}`).join('\n');
-  const prompt = `Continuing from my Onhand app:\n\n${text}`;
+  const text = history.map((t) => `${t.role === 'user' ? 'Me' : 'Orbit'}: ${t.text}`).join('\n');
+  const prompt = `Continuing from my Orbit app:\n\n${text}`;
   return 'https://claude.ai/new?q=' + encodeURIComponent(prompt.slice(0, 6000));
 }

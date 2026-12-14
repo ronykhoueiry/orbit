@@ -1,8 +1,8 @@
-# Supabase CLI config for Onhand (only the parts that differ from defaults).
-project_id = "onhand"
+# Supabase CLI config for Orbit (only the parts that differ from defaults).
+project_id = "onhand"  # Supabase project keeps its original name
 
 [auth]
-site_url = "https://ronykhoueiry.github.io/onhand/"
+site_url = "https://ronykhoueiry.github.io/orbit/"
 additional_redirect_urls = ["http://localhost:5173"]
 
 # MacroDroid posts bank texts with a per-person token, not a sign-in.
