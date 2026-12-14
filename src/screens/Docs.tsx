@@ -25,13 +25,22 @@ export function Docs({ country, docId }: { country: Country; docId?: string }) {
   const [canBio, setCanBio] = useState<boolean | null>(null);
   const [tab, setTab] = useState<DocTab>(country);
   const [adding, setAdding] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
   useEffect(() => { biometricsAvailable().then(setCanBio); }, []);
   useEffect(() => { const d = docId && all('documents').find((x) => x.id === docId); if (d) setTab(d.tab); }, [docId]);
 
   const tryUnlock = async () => {
     if (!canBio) { setOpen(true); return; } // no fingerprint hardware (e.g. desktop): signed-in session is the lock
-    const ok = isEnrolled() ? await unlock() : await enroll(getSettings().name);
-    if (ok) setOpen(true); else toast('Not unlocked');
+    setBusy(true); setErr(null);
+    try {
+      const ok = isEnrolled() ? await unlock() : await enroll(getSettings().name);
+      if (ok) setOpen(true); else setErr('Not unlocked. Try again.');
+    } catch (e) {
+      // The phone refused (no screen lock set, passkeys off, or cancelled): say so instead of doing nothing.
+      const name = (e as Error)?.name ?? 'Error';
+      setErr(name === 'NotAllowedError' ? 'Cancelled or timed out. Try again.' : `Your phone could not set up the lock (${name}). Check that a screen lock and fingerprint are set in Android settings.`);
+    } finally { setBusy(false); }
   };
   useEffect(() => { if (!open && canBio !== null && isEnrolled()) void tryUnlock(); }, [canBio]);
 
@@ -42,7 +51,9 @@ export function Docs({ country, docId }: { country: Country; docId?: string }) {
           <div className="ring"><Fingerprint size={44} strokeWidth={1.6} /></div>
           <h1 style={{ margin: '0 0 6px', fontSize: 24 }}>Documents</h1>
           <p className="muted" style={{ margin: '0 0 24px' }}>{canBio === false ? 'Fingerprint or face unlock is not available on this device.' : isEnrolled() ? 'Unlock with your fingerprint or face.' : 'Set up fingerprint or face unlock to protect your documents.'}</p>
-          <button className="btn primary" onClick={tryUnlock}><Fingerprint size={18} />{canBio === false ? 'Open' : isEnrolled() ? 'Unlock' : 'Set up unlock'}</button>
+          <button className="btn primary" disabled={busy} onClick={tryUnlock}><Fingerprint size={18} />{busy ? 'Waiting for your phone…' : canBio === false ? 'Open' : isEnrolled() ? 'Unlock' : 'Set up unlock'}</button>
+          {err && <p className="small" style={{ color: 'var(--red)', margin: '16px 0 0' }}>{err}</p>}
+          {err && !isEnrolled() && <button className="btn ghost small" style={{ marginTop: 10 }} onClick={() => setOpen(true)}>Open without a lock for now</button>}
         </div>
       </div>
     );
