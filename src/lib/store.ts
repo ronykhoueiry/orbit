@@ -28,6 +28,7 @@ export const defaultSettings = (): Settings => ({
   home_country: 'UAE',
   travel_override: null,
   morning_time: '07:00',
+  evening_wrap: false,
   name: 'Rony',
 });
 

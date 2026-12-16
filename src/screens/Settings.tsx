@@ -4,8 +4,7 @@ import { getSettings, resetDemo, saveSettings, useStore } from '../lib/store';
 import { demoMode, supabase } from '../lib/supabase';
 import { enablePush, pushReady, testNotification } from '../lib/notify';
 import { forget, isEnrolled } from '../lib/vault';
-import { summaryLine } from '../lib/summary';
-import { all } from '../lib/store';
+import { dailyPlan } from '../lib/nudges';
 import { COUNTRY } from '../lib/country';
 import { Header, Section, Switch, toast } from '../components/ui';
 import type { Country } from '../lib/types';
@@ -24,17 +23,18 @@ export function Settings({ theme, setTheme }: { theme: string; setTheme: (t: str
         <div className="field"><label>Your name</label><input value={s.name} onChange={(e) => saveSettings({ name: e.target.value })} /></div>
         <div className="grid2">
           <div className="field"><label>Home country</label><select value={s.home_country} onChange={(e) => saveSettings({ home_country: e.target.value as Country })}>{(['UAE', 'LB', 'KSA'] as Country[]).map((c) => <option key={c} value={c}>{COUNTRY[c].name}</option>)}</select></div>
-          <div className="field"><label>Morning summary</label><input type="time" value={s.morning_time} onChange={(e) => saveSettings({ morning_time: e.target.value })} /></div>
+          <div className="field"><label>Morning plan at</label><input type="time" value={s.morning_time} onChange={(e) => saveSettings({ morning_time: e.target.value })} /></div>
         </div>
       </div>
 
       <Section title="Notifications">
         <div className="card">
-          <div className="row"><Bell size={19} className="muted" /><div className="grow">Morning summary, reminders and expiry warnings</div></div>
+          <div className="row"><Bell size={19} className="muted" /><div className="grow">Your morning plan, reminders, and a few yes/no nudges from your PA (at most 3 a day, none between 10 pm and 7 am)</div></div>
           <div className="row" style={{ marginTop: 12 }}>
             <button className="btn primary small" disabled={!pushReady()} onClick={async () => { const r = await enablePush(); toast(r === 'on' ? 'Notifications on' : r === 'denied' ? 'Notifications blocked in browser settings' : 'Not available yet'); }}>Turn on</button>
-            <button className="btn soft small" onClick={() => testNotification(summaryLine(all('tasks'), all('documents'), all('meetings')))}>Preview</button>
+            <button className="btn soft small" onClick={() => { const p = dailyPlan(); testNotification(p.lines.map((l) => (l.time ? l.time + ' ' : '') + l.text).join(' · ') + (p.tip ? ' ' + p.tip : '')); }}>Preview</button>
           </div>
+          <div className="toggle-row" style={{ marginTop: 10 }}><span>Evening wrap-up at 8 pm</span><Switch on={!!s.evening_wrap} onChange={(v) => saveSettings({ evening_wrap: v })} label="Evening wrap-up" /></div>
           {!pushReady() && <p className="small muted" style={{ marginBottom: 0 }}>Push notifications start working once On It is connected to Supabase.</p>}
         </div>
       </Section>

@@ -78,7 +78,7 @@ export async function paLocal(input: string, now = new Date()): Promise<PAReply 
     else if (m[2]) date = parseDate(m[2], now).date ?? parseDate('on ' + m[2], now).date;
     else date = addDays(task.due_date && task.due_date > today ? task.due_date : today, 1); // snooze = one day later
     if (!date) return { text: `When should I move "${task.title}" to? Try "move ${m[1]} to Friday".` };
-    return { text: `Moved "${task.title}" to ${fmtDay(date, now).toLowerCase()}.`, undo: await moveTask(task, date) };
+    return { text: `Done. I've moved "${task.title}" to ${/^(Today|Tomorrow)$/.test(fmtDay(date, now)) ? fmtDay(date, now).toLowerCase() : fmtDay(date, now)}.`, undo: await moveTask(task, date) };
   }
 
   if (/\b(spend|spent|expense|money|budget)\b/.test(t)) return { text: 'I no longer track money in On It.' };
@@ -111,7 +111,7 @@ export async function paLocal(input: string, now = new Date()): Promise<PAReply 
   if (/\bexpir/.test(t)) {
     const docs = all('documents').filter((d) => d.expires_on);
     const named = docs.filter((d) => [d.title, d.category ?? '', ...(d.aliases ?? [])].some((w) => w && t.includes(norm(w))));
-    if (named.length) return { text: named.map((d) => { const n = daysUntil(d.expires_on!, now); return `${d.title} ${n < 0 ? 'expired' : 'expires'} on ${d.expires_on}${n >= 0 ? `, in ${plural(n, 'day')}` : ''}.`; }).join('\n'), links: named.map((d) => ({ title: d.title, detail: d.expires_on!, link: '#docs/' + d.id })) };
+    if (named.length) return { text: named.map((d) => { const n = daysUntil(d.expires_on!, now); return `${d.title} ${n < 0 ? 'expired' : 'expires'} on ${fmtDay(d.expires_on!, now)}${n >= 0 ? `, in ${plural(n, 'day')}` : ''}.`; }).join('\n'), links: named.map((d) => ({ title: d.title, detail: 'Open in Docs', link: '#docs/' + d.id })) };
     const soon = docs.filter((d) => daysUntil(d.expires_on!, now) <= 90).sort((a, b) => a.expires_on!.localeCompare(b.expires_on!));
     if (/\b(soon|coming|what|which|anything)\b/.test(t)) return { text: soon.length ? `Expiring within 90 days: ${listOf(soon.map((d) => `${d.title} (${fmtDay(d.expires_on!, now)})`))}.` : 'Nothing expires in the next 90 days.' };
     return null;

@@ -17,8 +17,9 @@ On It is the successor to LifeHub (which stays as it is).
 | **Expiry watch** | Reminds at 90, 30 and 7 days before any document expires |
 | **Meetings** | Join links (Teams, Zoom, Meet, Webex) found automatically in invite text; add to phone calendar |
 | **Travel** | Switches automatically between UAE and Lebanon from the phone's time zone (KSA by hand for now): documents, local currency, home time. No visa checks |
+| **Places** | Paste or share a Google Maps link (or type a name): name, pin, area and type found for free. Filter by type; To visit / Been there |
 | **Lists, Notes** | Simple and quick |
-| **Morning summary** | Push notification at the chosen time; tapping it opens the app |
+| **Your PA** | The green button. Answers simple questions and moves or ticks off tasks on the phone for free, with Undo; asks Claude (Haiku) only when needed. Home shows "Your day" and yes/no nudges; notifications carry Yes / Not now buttons (at most 3 a day, none 10 pm-7 am). Morning plan, optional evening wrap-up |
 
 ## How it's built
 

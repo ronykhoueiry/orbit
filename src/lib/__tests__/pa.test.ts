@@ -52,7 +52,7 @@ describe('the PA', () => {
   it('answers simple questions on the phone', async () => {
     await loadAll(); // demo sample data
     expect((await paLocal("what's overdue?"))?.text).toBeTruthy();
-    expect((await paLocal('when does my passport expire'))?.text).toMatch(/Lebanese passport expires on/);
+    expect((await paLocal('when does my passport expire'))?.text).toMatch(/Lebanese passport expires on 10 Jan|Lebanese passport expires on Jan 10/);
     expect((await paLocal('what do I have this week'))?.text).toMatch(/next 7 days/);
     expect((await paLocal('places to visit'))?.links?.length).toBe(2);
     expect(await paLocal('what was the name of that architect I met')).toBeNull();
@@ -65,7 +65,7 @@ describe('the PA', () => {
     expect(isQuestion(`move ${words} to tomorrow`)).toBe(true);
     const before = task.due_date;
     const r = await paLocal(`move ${words} to 20/12`, NOW);
-    expect(r?.text).toMatch(/^Moved/);
+    expect(r?.text).toMatch(/moved/);
     expect(all('tasks').find((t) => t.id === task.id)!.due_date).toBe('2026-12-20');
     await r!.undo!();
     expect(all('tasks').find((t) => t.id === task.id)!.due_date ?? null).toBe(before ?? null);
@@ -76,5 +76,29 @@ describe('the PA', () => {
   });
   it('is not fooled by new things that start with move', () => {
     expect(isCommand('move the sofa to the new flat')).toBe(false);
+  });
+});
+
+import { allNudges, dailyPlan, runNudge, nudges, answerNudge } from '../nudges';
+
+describe('nudges and the daily plan', () => {
+  it('offers to renew a document expiring within 30 days, once', async () => {
+    await loadAll();
+    const n = allNudges().find((x) => x.id.startsWith('renew-'));
+    expect(n?.text).toMatch(/Lebanese passport expires in 25 days/);
+    answerNudge(n!.id);
+    expect(nudges().some((x) => x.id === n!.id)).toBe(false);
+  });
+  it('a Yes from a notification carries the nudge out', async () => {
+    await loadAll();
+    const id = allNudges().find((x) => x.id.startsWith('renew-'))!.id;
+    expect(await runNudge(id)).toMatch(/Added "Renew Lebanese passport"/);
+    expect(all('tasks').some((t) => t.title === 'Renew Lebanese passport')).toBe(true);
+    expect(allNudges().some((x) => x.id === id)).toBe(false); // the task now exists
+  });
+  it('plans the day with one tip', async () => {
+    const p = dailyPlan();
+    expect(p.lines.length).toBeGreaterThan(0);
+    expect(p.tip).toBeTruthy();
   });
 });

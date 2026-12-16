@@ -82,6 +82,7 @@ export interface Settings {
   home_country: Country;
   travel_override: Country | null;
   morning_time: string; // HH:MM local
+  evening_wrap: boolean; // optional 8 pm wrap-up notification
   name: string;
 }
 

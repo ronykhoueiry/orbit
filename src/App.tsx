@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { BottomBar } from './components/BottomBar';
 import { CaptureSheet } from './components/CaptureSheet';
-import { Toaster, go, useRoute } from './components/ui';
+import { Toaster, go, toast, useRoute } from './components/ui';
 import { getSettings, loadAll, useStore } from './lib/store';
 import { currentCountry } from './lib/country';
 import { isQuestion } from './lib/ask';
 import { isMapsLink } from './lib/places';
+import { runNudge } from './lib/nudges';
 import { startListening, voiceErrorText, voiceSupported } from './lib/voice';
 import { supabase } from './lib/supabase';
 import { Home } from './screens/Home';
@@ -71,6 +72,13 @@ function Shell() {
     history.replaceState(null, '', location.pathname + location.hash);
     routeText(shared);
   }, []);
+  // A notification's Yes button opens #nudge/<id>/yes: do it, then show Home.
+  useEffect(() => {
+    if (route !== 'nudge' || !arg) return;
+    const id = arg;
+    go('#home');
+    void runNudge(id).then(toast);
+  }, [route, arg]);
   /** Where a spoken, typed or shared line goes: a Maps link to Places, a question to the PA, anything else to capture. */
   const routeText = (t: string) => {
     if (isMapsLink(t)) setPlaceInput(t);
