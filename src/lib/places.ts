@@ -1,6 +1,7 @@
 // Places to visit. A Google Maps link or a few words becomes a saved place, for free:
-// no web search and no Claude. The server follows short Maps links and looks the place up on
-// OpenStreetMap (free) for its area; the type comes from the simple rules below.
+// no web search and no Claude. The server follows short Maps links to read the name and pin; the
+// phone then looks the place up on OpenStreetMap (free) for its area and category, and the type
+// comes from the simple rules below.
 import { callFunction } from './supabase';
 import { insert } from './store';
 import type { Country, Place, PlaceType } from './types';
@@ -62,6 +63,8 @@ export function parseMapsUrl(url: string): { name: string | null; lat: number | 
     const at = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/); // the map's centre
     const ll = (q ?? '').match(/^(-?\d+\.\d+),\s*(-?\d+\.\d+)$/);
     const pick = exact ?? ll ?? at;
+    const search = !name && u.pathname.match(/\/maps\/search\/([^/@]+)/);
+    if (search) name = decodeURIComponent(search[1].replace(/\+/g, ' '));
     if (pick) { lat = Number(pick[1]); lng = Number(pick[2]); }
   } catch { /* not a URL */ }
   if (name) name = name.split(',')[0].trim();
@@ -72,22 +75,53 @@ const countryOf = (code?: string | null): Country | null => code === 'ae' ? 'UAE
 
 export interface FoundPlace { name: string; type: PlaceType; area: string | null; address: string | null; lat: number | null; lng: number | null; maps_url: string | null; country: Country | null }
 
+type Osm = { name?: string; type?: string; lat?: string; lon?: string; display_name?: string; address?: Record<string, string> };
+
+/** OpenStreetMap's free lookup, called from the phone (one request per place, within its usage policy). */
+async function osm(path: string): Promise<Osm | null> {
+  try {
+    const r = await fetch('https://nominatim.openstreetmap.org/' + path + '&format=jsonv2&addressdetails=1&accept-language=en', { signal: AbortSignal.timeout(6000) });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return (Array.isArray(j) ? j[0] : j) ?? null;
+  } catch { return null; }
+}
+const areaOf = (a?: Record<string, string>) => {
+  if (!a) return null;
+  const near = a.neighbourhood ?? a.suburb ?? a.quarter ?? a.city_district ?? a.village ?? null;
+  const city = a.city ?? a.town ?? a.state ?? null;
+  return near && city && near !== city ? `${near}, ${city}` : near ?? city;
+};
+
 /** Turns a pasted link or text into place details. Never fails: falls back to what can be read locally. */
 export async function findPlace(input: string, country: Country): Promise<FoundPlace> {
   const link = mapsLink(input);
   const words = input.replace(link ?? '', '').trim();
-  let r: { name?: string | null; lat?: number | null; lng?: number | null; area?: string | null; address?: string | null; osm_type?: string | null; country_code?: string | null; url?: string | null } = {};
-  try { r = await callFunction('place-link', { input, country }); } catch { /* demo mode or offline */ }
+  let r: { name?: string | null; address?: string | null; lat?: number | null; lng?: number | null; url?: string | null } = {};
+  if (link) {
+    try { r = await callFunction('place-link', { input: link }); } catch { /* demo mode or offline */ }
+  }
   const local = link ? parseMapsUrl(link) : { name: null, lat: null, lng: null };
-  const name = r.name || local.name || words || 'Place';
+  let name = r.name || local.name || words || null;
+  let lat = r.lat ?? local.lat, lng = r.lng ?? local.lng;
+  // Area and category: the place itself by name (near the pin when known), else whatever is at the pin.
+  const cc = country === 'LB' ? 'lb' : country === 'KSA' ? 'sa' : 'ae';
+  let hit: Osm | null = null;
+  if (name) {
+    const near = lat != null && lng != null ? `&viewbox=${lng - 0.02},${lat + 0.02},${lng + 0.02},${lat - 0.02}&bounded=1` : `&countrycodes=${cc}`;
+    hit = await osm(`search?limit=1&q=${encodeURIComponent(name)}${near}`);
+  }
+  if (!hit && lat != null && lng != null) hit = await osm(`reverse?zoom=18&lat=${lat}&lon=${lng}`);
+  if (lat == null && hit?.lat) { lat = Number(hit.lat); lng = Number(hit.lon); }
+  if (!name) name = hit?.name || 'Place';
   return {
     name,
-    type: placeType(`${name} ${words}`, r.osm_type),
-    area: r.area ?? null,
-    address: r.address ?? null,
-    lat: r.lat ?? local.lat, lng: r.lng ?? local.lng,
+    type: placeType(`${name} ${words}`, hit?.type),
+    area: areaOf(hit?.address),
+    address: r.address ?? hit?.display_name?.split(',').slice(0, 4).join(',').trim() ?? null,
+    lat, lng,
     maps_url: r.url ?? link ?? null,
-    country: countryOf(r.country_code) ?? (link ? null : country),
+    country: countryOf(hit?.address?.country_code) ?? (link ? null : country),
   };
 }
 
