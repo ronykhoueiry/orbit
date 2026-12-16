@@ -1,4 +1,4 @@
-import { Plane, Video, ListChecks, StickyNote, ShieldAlert, Settings as Cog } from 'lucide-react';
+import { MapPin, Plane, Video, ListChecks, StickyNote, ShieldAlert, Settings as Cog } from 'lucide-react';
 import { all, useStore } from '../lib/store';
 import { daysUntil } from '../lib/dates';
 import { COUNTRY } from '../lib/country';
@@ -10,6 +10,7 @@ export function More({ country }: { country: Country }) {
   const expiring = all('documents').filter((d) => d.expires_on && daysUntil(d.expires_on) <= 90).length;
   const upcoming = all('meetings').filter((m) => new Date(m.starts_at) > new Date()).length;
   const tiles = [
+    { href: '#places', label: 'Places', sub: `${all('places').filter((p) => !p.visited).length} to visit`, icon: MapPin, tone: 'violet' },
     { href: '#travel', label: 'Travel', sub: `In ${COUNTRY[country].name}`, icon: Plane, tone: 'blue' },
     { href: '#meetings', label: 'Meetings', sub: `${upcoming} coming up`, icon: Video, tone: 'blue' },
     { href: '#lists', label: 'Lists', sub: `${all('lists').length} ${all('lists').length === 1 ? 'list' : 'lists'}`, icon: ListChecks, tone: 'green' },

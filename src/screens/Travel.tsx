@@ -41,7 +41,7 @@ export function Travel({ country }: { country: Country }) {
             <div className="main"><div className="t">{f.title}</div><div className="s">{fmtDay(f.starts_at.slice(0, 10))} · {fmtTime(f.starts_at)}{f.notes && ` · ${f.notes}`}</div></div>
             <button className="icon-btn" aria-label="Add to phone calendar" onClick={() => downloadICS(f)}><CalendarPlus size={19} /></button>
           </div>
-        )) : <div className="card"><Empty>Attach a plane ticket in Ask and the flight shows up here.</Empty></div>}
+        )) : <div className="card"><Empty>Attach a plane ticket in your PA chat and the flight shows up here.</Empty></div>}
       </Section>
 
       <Section title={`Documents for ${TAB_LABEL[country]}`} action={<a href="#docs">Open vault</a>}>

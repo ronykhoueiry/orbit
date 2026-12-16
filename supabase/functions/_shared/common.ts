@@ -11,8 +11,9 @@ export const cors = {
 export const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
-/** The model is a setting (secret CLAUDE_MODEL) so it can be changed without a deploy. */
-export const MODEL = Deno.env.get('CLAUDE_MODEL') ?? 'claude-opus-5-5';
+/** Claude is only called when the app cannot answer on its own, and then the smallest model is used.
+ *  The model is a setting (secret CLAUDE_MODEL) so it can be changed without a deploy. */
+export const MODEL = Deno.env.get('CLAUDE_MODEL') ?? 'claude-haiku-5-5';
 // Built even before the key is set, so functions start; calls then fail and the app uses its built-in fallback.
 export const claude = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') ?? 'not-set' });
 

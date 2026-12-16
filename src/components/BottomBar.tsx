@@ -6,7 +6,7 @@ const H = 100;
 // Bar background with a smooth notch cut around the raised Ask button.
 const NOTCH = `M0 0 H${W / 2 - 52} C${W / 2 - 38} 0 ${W / 2 - 38} 38 ${W / 2} 38 C${W / 2 + 38} 38 ${W / 2 + 38} 0 ${W / 2 + 52} 0 H${W} V${H} H0 Z`;
 
-const MORE = ['more', 'travel', 'meetings', 'lists', 'notes', 'expiry', 'prefs'];
+const MORE = ['more', 'places', 'travel', 'meetings', 'lists', 'notes', 'expiry', 'prefs'];
 
 export function BottomBar({ route, onAskTap, onHoldStart, listening }: {
   route: string; onAskTap: () => void; onHoldStart: () => void; listening: boolean;
@@ -41,12 +41,12 @@ export function BottomBar({ route, onAskTap, onHoldStart, listening }: {
         </div>
         <button
           className={`ask-btn ${listening ? 'listening' : ''}`}
-          aria-label="Ask or add. Tap to type, hold to speak."
+          aria-label="Your PA. Tap to type, hold to speak."
           onPointerDown={down} onPointerUp={up} onPointerCancel={cancel} onContextMenu={(e) => e.preventDefault()}
         >
           <Sparkles size={26} strokeWidth={1.9} />
         </button>
-        <span className="ask-label" aria-hidden="true">Ask</span>
+        <span className="ask-label" aria-hidden="true">PA</span>
       </div>
     </nav>
   );

@@ -38,5 +38,10 @@ export function sampleData(): { [K in TableName]: TableRow[K][] } {
       { id: id('d4'), created_at: c, title: 'Saudi Iqama', tab: 'KSA', category: 'residency', file_name: 'KSA - Iqama.pdf', expires_on: addDays(t, 400), aliases: ['iqama'] },
       { id: id('d5'), created_at: c, title: 'Engineering degree', tab: 'Personal', category: 'degree', file_name: 'Degree.pdf', aliases: ['degree', 'diploma'] },
     ],
+    places: [
+      { id: id('p1'), created_at: c, name: 'Orfali Bros Bistro', type: 'restaurant', area: 'Jumeirah, Dubai', lat: 25.2203, lng: 55.2545, visited: false, country: 'UAE' },
+      { id: id('p2'), created_at: c, name: 'Kite Beach', type: 'beach', area: 'Umm Suqeim, Dubai', lat: 25.1590, lng: 55.1940, visited: false, country: 'UAE' },
+      { id: id('p3'), created_at: c, name: 'Kalei Coffee Co.', type: 'cafe', area: 'Mar Mikhael, Beirut', lat: 33.8985, lng: 35.5232, visited: true, country: 'LB' },
+    ],
   };
 }

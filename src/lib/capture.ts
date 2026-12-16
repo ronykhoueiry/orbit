@@ -1,6 +1,6 @@
 // Capture: one line of speech or text → a task, reminder, note, meeting or document.
-// Claude does the sorting (edge function "capture"). Offline or in demo mode a simple local parser
-// takes over so capture never fails.
+// Free first: the local sorter handles clear, simple lines on the phone. Only lines it is unsure
+// about go to Claude (edge function "capture"). Offline or in demo mode the local sorter always answers.
 import type { Captured, Country, Repeat, Settings } from './types';
 import { addDays, daysUntil, fmtDay, fmtTime, todayISO } from './dates';
 import { callFunction } from './supabase';
@@ -16,17 +16,35 @@ export function captureMode(s: Settings, now = new Date()): 'confirm' | 'ask-onc
   return -daysUntil(s.first_used_on, now) >= CONFIRM_DAYS ? 'ask-once' : 'confirm';
 }
 
+/** True when the local sorter's answer can be trusted without asking Claude. */
+export function localIsSure(text: string, item: Captured): boolean {
+  const raw = text.trim();
+  const words = raw.split(/\s+/).length;
+  if (/\b(and then|also|plus)\b|;|\band\b.*\b(remind|call|buy|pay|book)\b/i.test(raw)) return false; // may hold several things
+  if (/\.(pdf|jpe?g|png)\b/i.test(raw)) return false;
+  if (item.type === 'meeting') return !!item.join_url || words <= 12;
+  if (item.type === 'note') return /^(note|idea)[:\s]/i.test(raw);
+  if (item.type === 'task' || item.type === 'reminder') {
+    // A date word we could not read means the local sorter missed something.
+    const missedDate = !item.due_date && /\b(next|this|on|by|before|until|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|week|month|weekend|tonight|morning|evening)\b/i.test(raw);
+    return !missedDate && words <= 14;
+  }
+  return false;
+}
+
 export async function sortCapture(text: string, country: Country, now = new Date()): Promise<Captured[]> {
+  const local = localSort(text, country, now);
+  if (localIsSure(text, local)) return [local];
   try {
     const r = await callFunction<{ items: Captured[] }>('capture', { text, today: todayISO(now), country, tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
     if (r?.items?.length) return r.items;
   } catch { /* fall back */ }
-  return [localSort(text, country, now)];
+  return [local];
 }
 
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
-function parseDate(text: string, now: Date): { date: string | null; rest: string } {
+export function parseDate(text: string, now: Date): { date: string | null; rest: string } {
   const t = todayISO(now);
   let m: RegExpMatchArray | null;
   if ((m = text.match(/\b(today|tonight)\b/i))) return { date: t, rest: text.replace(m[0], '') };

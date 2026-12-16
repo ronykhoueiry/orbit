@@ -9,7 +9,7 @@ import { sampleData } from './sample';
 import { todayISO } from './dates';
 
 type Data = { [K in TableName]: TableRow[K][] };
-const TABLES: TableName[] = ['tasks', 'meetings', 'notes', 'lists', 'list_items', 'documents'];
+const TABLES: TableName[] = ['tasks', 'meetings', 'notes', 'lists', 'list_items', 'documents', 'places'];
 const LS_KEY = 'onit:data:v1';
 const LS_SETTINGS = 'onit:settings:v1';
 
@@ -20,7 +20,7 @@ const ls = {
   del: (k: string) => { try { localStorage.removeItem(k); } catch { /* ignore */ } },
 };
 
-const emptyData = (): Data => ({ tasks: [], meetings: [], notes: [], lists: [], list_items: [], documents: [] });
+const emptyData = (): Data => ({ tasks: [], meetings: [], notes: [], lists: [], list_items: [], documents: [], places: [] });
 
 export const defaultSettings = (): Settings => ({
   first_used_on: todayISO(),

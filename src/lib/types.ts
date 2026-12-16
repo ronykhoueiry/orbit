@@ -61,6 +61,21 @@ export interface Doc extends Base {
   aliases: string[]; // voice lookup words, e.g. ["EID", "emirates id"]
 }
 
+export type PlaceType = 'restaurant' | 'cafe' | 'bar' | 'club' | 'gym' | 'beach' | 'park' | 'hotel' | 'shop' | 'museum' | 'sight' | 'spa' | 'other';
+
+export interface Place extends Base {
+  name: string;
+  type: PlaceType;
+  area?: string | null; // neighbourhood or city
+  address?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  maps_url?: string | null;
+  note?: string | null;
+  visited: boolean;
+  country?: Country | null;
+}
+
 export interface Settings {
   first_used_on: string; // YYYY-MM-DD, starts the 2-week confirm period
   auto_file: boolean | null; // null = not asked yet
@@ -70,7 +85,7 @@ export interface Settings {
   name: string;
 }
 
-export type TableName = 'tasks' | 'meetings' | 'notes' | 'lists' | 'list_items' | 'documents';
+export type TableName = 'tasks' | 'meetings' | 'notes' | 'lists' | 'list_items' | 'documents' | 'places';
 
 export interface TableRow {
   tasks: Task;
@@ -79,6 +94,7 @@ export interface TableRow {
   lists: List;
   list_items: ListItem;
   documents: Doc;
+  places: Place;
 }
 
 /** What Claude (or the local fallback) returns for one captured line. */

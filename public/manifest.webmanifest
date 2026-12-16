@@ -12,6 +12,12 @@
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ],
   "shortcuts": [
-    { "name": "Ask", "url": "./#ask" }
-  ]
+    { "name": "Ask your PA", "url": "./#ask" },
+    { "name": "Places", "url": "./#places" }
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": { "title": "title", "text": "text", "url": "url" }
+  }
 }

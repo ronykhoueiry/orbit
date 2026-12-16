@@ -1,9 +1,11 @@
-// Ask: in-app Claude that only ever sees On It's own data (sent with each question).
-// Short lookups such as "EID" or "passport" open the matching item straight away, no Claude call.
+// The PA's Claude side. Claude only ever sees On It's own data (sent with each question), and is
+// only called when the PA cannot answer on the phone (pa.ts). Short lookups such as "EID" open the
+// matching item straight away, no Claude call.
 import { all } from './store';
 import { callFunction } from './supabase';
 import { todayISO } from './dates';
 import type { Doc } from './types';
+import { isCommand, completeTask, moveTask, addTask } from './pa';
 
 export interface Hit { kind: 'document' | 'task' | 'note' | 'meeting'; id: string; title: string; detail?: string; link: string }
 
@@ -29,6 +31,8 @@ export function lookup(query: string): Hit[] {
 export function isQuestion(text: string): boolean {
   const t = text.trim().toLowerCase();
   if (t.endsWith('?')) return true;
+  if (isCommand(text)) return true; // "move X to Friday", "done X"
+  if (/^(what'?s|whats|my day|agenda|places to|anything)\b/.test(t)) return true;
   if (/^(what|when|where|which|who|how|show|open|find|do i|did i|have i|is my|are there|list|search)\b/.test(t)) return true;
   return t.split(/\s+/).length <= 2 && lookup(t).length > 0; // "EID", "passport"
 }
@@ -37,28 +41,40 @@ export function isQuestion(text: string): boolean {
 export function snapshot() {
   return {
     today: todayISO(),
-    tasks: all('tasks').filter((t) => !t.done_at).map(({ title, kind, due_date, due_time, repeat, shared_with }) => ({ title, kind, due_date, due_time, repeat, shared_with })),
+    tasks: all('tasks').filter((t) => !t.done_at).map(({ id, title, kind, due_date, due_time, repeat, shared_with }) => ({ id, title, kind, due_date, due_time, repeat, shared_with })),
     meetings: all('meetings').map(({ title, starts_at, kind, location }) => ({ title, starts_at, kind, location })),
     documents: all('documents').map(({ title, tab, category, expires_on }) => ({ title, tab, category, expires_on })),
     notes: all('notes').map(({ title, body }) => ({ title, body: body.slice(0, 500) })),
+    places: all('places').map(({ name, type, area, visited, note }) => ({ name, type, area, visited, note })),
     lists: all('lists').map((l) => ({ name: l.name, items: all('list_items').filter((i) => i.list_id === l.id && !i.done).map((i) => i.text) })),
   };
 }
 
-export interface Turn { role: 'user' | 'assistant'; text: string; hits?: Hit[] }
+export interface Turn { role: 'user' | 'assistant'; text: string; hits?: Hit[]; links?: { title: string; detail?: string; link: string }[]; undo?: string; undone?: boolean }
 
-export async function askClaude(history: Turn[], question: string): Promise<string> {
+interface Action { op: 'complete' | 'move' | 'add'; task_id: string | null; title: string | null; due_date: string | null; due_time: string | null }
+
+/** Asks Claude; any changes it asks for are made here and can be undone together. */
+export async function askClaude(history: Turn[], question: string): Promise<{ text: string; undo?: () => Promise<void> }> {
   try {
-    const r = await callFunction<{ answer: string }>('ask', {
+    const r = await callFunction<{ answer: string; actions?: Action[] }>('ask', {
       question,
+      today: todayISO(),
       history: history.slice(-8).map(({ role, text }) => ({ role, text })),
       data: snapshot(),
     });
-    return r.answer;
+    const undos: (() => Promise<void>)[] = [];
+    for (const a of r.actions ?? []) {
+      const task = a.task_id ? all('tasks').find((t) => t.id === a.task_id) : undefined;
+      if (a.op === 'complete' && task) undos.push(await completeTask(task));
+      else if (a.op === 'move' && task && a.due_date) undos.push(await moveTask(task, a.due_date, a.due_time ?? undefined));
+      else if (a.op === 'add' && a.title) undos.push(await addTask(a.title, a.due_date, a.due_time ? 'reminder' : 'task', a.due_time));
+    }
+    return { text: r.answer, undo: undos.length ? async () => { for (const u of undos.reverse()) await u(); } : undefined };
   } catch {
     const hits = lookup(question);
-    if (hits.length) return `Here is what I found in On It: ${hits.map((h) => h.title).join(', ')}.`;
-    return 'Claude answers will work once On It is connected to its server. For now I can open things by name — try "EID" or "passport".';
+    if (hits.length) return { text: `Here's what I found: ${hits.map((h) => h.title).join(', ')}.` };
+    return { text: 'I can answer that once On It is connected to its server. For now try "what\'s my day", "what\'s overdue" or "EID".' };
   }
 }
 

@@ -1,13 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, Mic, Paperclip, ExternalLink, FileText, CheckCircle2, StickyNote, Video, Sparkles } from 'lucide-react';
+import { ArrowUp, Mic, Paperclip, ExternalLink, FileText, CheckCircle2, StickyNote, Video, Sparkles, Undo2, ChevronRight } from 'lucide-react';
 import { askClaude, continueInClaude, isQuestion, lookup, type Turn } from '../lib/ask';
+import { paLocal } from '../lib/pa';
+import { isMapsLink } from '../lib/places';
+import { getSettings } from '../lib/store';
 import { addFile } from '../lib/files';
 import { startListening, voiceErrorText, voiceSupported } from '../lib/voice';
 import { go, toast } from '../components/ui';
 
 const KIND_ICON = { document: FileText, task: CheckCircle2, note: StickyNote, meeting: Video };
+// Undo actions for the PA's changes, by id (functions can't be saved with the chat).
+const undos = new Map<string, () => Promise<void>>();
+let undoSeq = 0;
+const keepUndo = (fn?: () => Promise<void>) => { if (!fn) return undefined; const id = String(++undoSeq) + Date.now(); undos.set(id, fn); return id; };
 
-export function Ask({ pending, onPendingUsed, onCapture }: { pending: string | null; onPendingUsed: () => void; onCapture: (text: string) => void }) {
+export function Ask({ pending, onPendingUsed, onCapture, onPlace }: { pending: string | null; onPendingUsed: () => void; onCapture: (text: string) => void; onPlace: (text: string) => void }) {
   const [turns, setTurns] = useState<Turn[]>(() => JSON.parse(sessionStorage.getItem('onit:ask') || '[]'));
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -23,6 +30,10 @@ export function Ask({ pending, onPendingUsed, onCapture }: { pending: string | n
     q = q.trim();
     if (!q) return;
     setText('');
+    if (isMapsLink(q)) { onPlace(q); return; } // a Google Maps link: save it to Places
+    // Free first: simple questions and requests are handled on the phone.
+    const local = await paLocal(q);
+    if (local) { setTurns((t) => [...t, { role: 'user', text: q }, { role: 'assistant', text: local.text, links: local.links, undo: keepUndo(local.undo) }]); return; }
     if (!isQuestion(q)) { onCapture(q); return; } // not a question: it's something to file
     const hits = lookup(q);
     // A short lookup with a single document match ("EID") opens it straight away.
@@ -30,10 +41,19 @@ export function Ask({ pending, onPendingUsed, onCapture }: { pending: string | n
     const history = turns;
     setTurns([...history, { role: 'user', text: q }]);
     setBusy(true);
-    const answer = await askClaude(history, q);
-    setTurns((t) => [...t, { role: 'assistant', text: answer, hits: hits.length ? hits : undefined }]);
+    const r = await askClaude(history, q);
+    setTurns((t) => [...t, { role: 'assistant', text: r.text, hits: hits.length ? hits : undefined, undo: keepUndo(r.undo) }]);
     setBusy(false);
   }
+
+  const undo = async (i: number) => {
+    const fn = turns[i].undo && undos.get(turns[i].undo!);
+    if (!fn) return;
+    await fn(); undos.delete(turns[i].undo!);
+    setTurns((t) => t.map((x, j) => j === i ? { ...x, undone: true } : x));
+    toast('Undone');
+  };
+  const name = getSettings().name;
 
   const mic = () => {
     if (listening) { stop.current?.(); return; }
@@ -53,7 +73,7 @@ export function Ask({ pending, onPendingUsed, onCapture }: { pending: string | n
   return (
     <div className="screen">
       <div className="head">
-        <h1>Ask</h1>
+        <h1>Your PA</h1>
         {turns.length > 0 && <button className="btn ghost small" onClick={() => setTurns([])}>Clear</button>}
       </div>
       {turns.length === 0 && (
@@ -61,11 +81,11 @@ export function Ask({ pending, onPendingUsed, onCapture }: { pending: string | n
           <div className="card tint-green" style={{ marginBottom: 14 }}>
             <div className="row" style={{ alignItems: 'flex-start' }}>
               <Sparkles size={20} style={{ color: 'var(--green)', marginTop: 2 }} />
-              <div className="small">Ask about anything in On It, or just say what to add. Claude only sees what's in this app. Hold the green button anywhere to speak.</div>
+              <div className="small">Hi{name ? ' ' + name : ''}, I'm on it. Ask me about your day, tell me what to add, or ask me to move or tick off a task. I only see what's in this app. Hold the green button anywhere to speak.</div>
             </div>
           </div>
           <div className="suggest">
-            {['EID', 'What do I have this week?', 'How much did I spend this month?', 'When does my passport expire?', 'Remind me to renew the car insurance on 1/2'].map((s) =>
+            {["What's my day?", 'What do I have this week?', "What's overdue?", 'When does my passport expire?', 'Places to visit', 'EID', 'Remind me to renew the car insurance on 1/2'].map((s) =>
               <button key={s} onClick={() => send(s)}>{s}</button>)}
           </div>
         </>
@@ -74,6 +94,8 @@ export function Ask({ pending, onPendingUsed, onCapture }: { pending: string | n
         {turns.map((t, i) => (
           <div key={i} style={{ display: 'grid', gap: 6 }}>
             <div className={`bubble ${t.role}`}>{t.text}</div>
+            {t.links?.map((l) => <a key={l.link + l.title} href={l.link} className="row-item" style={{ maxWidth: '86%' }}><div className="main"><div className="t">{l.title}</div>{l.detail && <div className="s">{l.detail}</div>}</div><ChevronRight size={18} className="muted" /></a>)}
+            {t.undo && !t.undone && undos.has(t.undo) && <button className="btn soft small" style={{ justifySelf: 'start' }} onClick={() => undo(i)}><Undo2 size={15} />Undo</button>}
             {t.hits?.map((h) => {
               const Icon = KIND_ICON[h.kind];
               return <a key={h.id} href={h.link} className="row-item" style={{ maxWidth: '86%' }}><div className="dot amber"><Icon size={16} /></div><div className="main"><div className="t">{h.title}</div>{h.detail && <div className="s">{h.detail}</div>}</div></a>;
@@ -87,7 +109,7 @@ export function Ask({ pending, onPendingUsed, onCapture }: { pending: string | n
         <a className="btn soft small" style={{ marginBottom: 12 }} href={continueInClaude(turns)} target="_blank" rel="noreferrer"><ExternalLink size={16} />Continue in Claude Duet</a>
       )}
       <div className="composer">
-        <input placeholder={listening ? 'Listening…' : 'Ask or add something'} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send(text)} aria-label="Ask or add" />
+        <input placeholder={listening ? 'Listening…' : 'Ask, add, or tell me what to do'} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send(text)} aria-label="Ask or add" />
         <button className="round soft" aria-label="Attach a file" onClick={() => fileInput.current?.click()}><Paperclip size={18} /></button>
         <input ref={fileInput} type="file" hidden accept="application/pdf,image/*" onChange={(e) => onFile(e.target.files?.[0])} />
         {text.trim()
