@@ -13,5 +13,5 @@ Claude capture, Ask, file reading, bank texts and the morning summary; demo mode
 
 ## Stage 3
 - KSA travel mode switching automatically.
-- Native Android app (Capacitor wrapper) reading bank SMS directly, replacing MacroDroid.
+- Native Android app (Capacitor wrapper).
 - Home screen widget for the summary.

@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Bell, Wallet, StickyNote, Video, FileText, X } from 'lucide-react';
+import { CheckCircle2, Bell, StickyNote, Video, FileText, X } from 'lucide-react';
 import { Sheet, toast } from './ui';
 import { captureMode, describe, file, sortCapture } from '../lib/capture';
 import { getSettings, saveSettings } from '../lib/store';
 import type { Captured, Country } from '../lib/types';
 
-const ICON = { task: CheckCircle2, reminder: Bell, expense: Wallet, note: StickyNote, meeting: Video, document: FileText };
-const TONE = { task: 'green', reminder: 'green', expense: 'violet', note: 'grey', meeting: 'blue', document: 'amber' } as const;
-const TYPES: Captured['type'][] = ['task', 'reminder', 'expense', 'note', 'meeting'];
+const ICON = { task: CheckCircle2, reminder: Bell, note: StickyNote, meeting: Video, document: FileText };
+const TONE = { task: 'green', reminder: 'green', note: 'grey', meeting: 'blue', document: 'amber' } as const;
+const TYPES: Captured['type'][] = ['task', 'reminder', 'note', 'meeting'];
 
 /** Sorts a captured line, then confirms (first 2 weeks), asks once, or files automatically. */
 export function CaptureSheet({ text, country, onDone }: { text: string | null; country: Country; onDone: () => void }) {
@@ -46,7 +46,6 @@ export function CaptureSheet({ text, country, onDone }: { text: string | null; c
       if (i !== idx) return it;
       switch (type) {
         case 'task': case 'reminder': return { type, title: it.type === 'task' || it.type === 'reminder' ? it.title : text, due_date: (it as any).due_date ?? null, due_time: (it as any).due_time ?? null, repeat: 'none' };
-        case 'expense': return { type, amount: Number(text.match(/\d+(?:\.\d+)?/)?.[0] ?? 0), currency: country === 'LB' ? 'USD' : 'AED', merchant: null, country };
         case 'note': return { type, title: text.slice(0, 60), body: text };
         case 'meeting': return { type, title: text, starts_at: new Date().toISOString(), join_url: null };
         default: return it;

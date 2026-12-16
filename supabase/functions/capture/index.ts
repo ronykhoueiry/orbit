@@ -1,4 +1,4 @@
-// Sorts one captured line (typed or spoken) into tasks, reminders, expenses, notes or meetings.
+// Sorts one captured line (typed or spoken) into tasks, reminders, notes or meetings.
 import { zodOutputFormat } from 'npm:@anthropic-ai/sdk@^1.20/helpers/zod';
 import { claude, cors, json, MODEL, userFrom } from '../_shared/common.ts';
 import { Sorted, toCaptured } from '../_shared/sorting.ts';
@@ -7,7 +7,6 @@ const SYSTEM = `You sort things a person says into their personal organizer app,
 He lives in the UAE and also spends time in Lebanon (and later KSA). Dates are day/month.
 Split a line into several items only when it clearly holds several things.
 - task: something to do. reminder: something to be reminded of at a date/time, or anything said with "remind me".
-- expense: money already spent; title is the merchant if known. Default currency from the current country (UAE: AED, Lebanon: USD, KSA: SAR).
 - note: an idea or information to keep, not an action.
 - meeting: an appointment with a time; copy any Teams/Zoom/Meet link into join_url.
 Resolve relative dates ("tomorrow", "next Friday", "in 2 weeks") against today's date. Use null for anything not said.

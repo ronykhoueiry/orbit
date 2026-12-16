@@ -39,7 +39,6 @@ export function snapshot() {
     today: todayISO(),
     tasks: all('tasks').filter((t) => !t.done_at).map(({ title, kind, due_date, due_time, repeat, shared_with }) => ({ title, kind, due_date, due_time, repeat, shared_with })),
     meetings: all('meetings').map(({ title, starts_at, kind, location }) => ({ title, starts_at, kind, location })),
-    expenses: all('expenses').slice(-200).map(({ amount, currency, amount_aed, country, merchant, category, spent_at }) => ({ amount, currency, amount_aed, country, merchant, category, spent_at: spent_at.slice(0, 10) })),
     documents: all('documents').map(({ title, tab, category, expires_on }) => ({ title, tab, category, expires_on })),
     notes: all('notes').map(({ title, body }) => ({ title, body: body.slice(0, 500) })),
     lists: all('lists').map((l) => ({ name: l.name, items: all('list_items').filter((i) => i.list_id === l.id && !i.done).map((i) => i.text) })),

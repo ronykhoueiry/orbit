@@ -4,7 +4,7 @@ import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
 export const cors = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-onhand-token',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
@@ -16,7 +16,7 @@ export const MODEL = Deno.env.get('CLAUDE_MODEL') ?? 'claude-opus-5-5';
 // Built even before the key is set, so functions start; calls then fail and the app uses its built-in fallback.
 export const claude = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') ?? 'not-set' });
 
-/** Service-role client: only for server jobs (bank texts, daily notifications). */
+/** Service-role client: only for server jobs (daily notifications). */
 export const admin = () => createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
 /** Returns the signed-in user for this request, or null. */

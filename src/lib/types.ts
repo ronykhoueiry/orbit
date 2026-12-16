@@ -33,18 +33,6 @@ export interface Meeting extends Base {
   kind: 'meeting' | 'flight' | 'event';
 }
 
-export interface Expense extends Base {
-  amount: number;
-  currency: string; // ISO 4217
-  amount_aed: number; // converted at time of entry
-  country: Country;
-  merchant?: string | null;
-  category?: string | null;
-  spent_at: string; // ISO
-  source: 'manual' | 'sms' | 'capture';
-  raw?: string | null;
-}
-
 export interface Note extends Base {
   title: string;
   body: string;
@@ -80,15 +68,13 @@ export interface Settings {
   travel_override: Country | null;
   morning_time: string; // HH:MM local
   name: string;
-  ingest_token?: string; // secret for MacroDroid bank-text forwarding (server generated)
 }
 
-export type TableName = 'tasks' | 'meetings' | 'expenses' | 'notes' | 'lists' | 'list_items' | 'documents';
+export type TableName = 'tasks' | 'meetings' | 'notes' | 'lists' | 'list_items' | 'documents';
 
 export interface TableRow {
   tasks: Task;
   meetings: Meeting;
-  expenses: Expense;
   notes: Note;
   lists: List;
   list_items: ListItem;
@@ -98,7 +84,6 @@ export interface TableRow {
 /** What Claude (or the local fallback) returns for one captured line. */
 export type Captured =
   | { type: 'task' | 'reminder'; title: string; due_date?: string | null; due_time?: string | null; repeat?: Repeat }
-  | { type: 'expense'; amount: number; currency: string; merchant?: string | null; category?: string | null; country?: Country }
   | { type: 'note'; title: string; body: string }
   | { type: 'meeting'; title: string; starts_at: string; join_url?: string | null; location?: string | null }
   | { type: 'document'; title: string; tab: DocTab; expires_on?: string | null; doc_number?: string | null };

@@ -5,7 +5,6 @@ import { CaptureSheet } from './components/CaptureSheet';
 import { Toaster, go, useRoute } from './components/ui';
 import { getSettings, loadAll, useStore } from './lib/store';
 import { currentCountry } from './lib/country';
-import { refreshRates } from './lib/rates';
 import { isQuestion } from './lib/ask';
 import { startListening, voiceErrorText, voiceSupported } from './lib/voice';
 import { supabase } from './lib/supabase';
@@ -14,7 +13,6 @@ import { Tasks } from './screens/Tasks';
 import { Docs } from './screens/Docs';
 import { Ask } from './screens/Ask';
 import { More } from './screens/More';
-import { Money } from './screens/Money';
 import { Travel } from './screens/Travel';
 import { Meetings } from './screens/Meetings';
 import { Lists } from './screens/Lists';
@@ -44,7 +42,6 @@ export function App() {
     return () => data.subscription.unsubscribe();
   }, []);
   useEffect(() => { if (supabase && session) loadAll().then(() => setReady(true)); }, [session?.user.id]);
-  useEffect(() => { void refreshRates(); }, []);
 
   if (supabase && session === null) return <div className="app"><SignIn /></div>;
   if (!ready) return <div className="app" />;
@@ -88,7 +85,6 @@ function Shell() {
     case 'docs': screen = <Docs country={country} docId={arg} />; break;
     case 'ask': screen = <Ask pending={pendingAsk} onPendingUsed={() => setPendingAsk(null)} onCapture={setCapture} />; break;
     case 'more': screen = <More country={country} />; break;
-    case 'money': screen = <Money country={country} />; break;
     case 'travel': screen = <Travel country={country} />; break;
     case 'meetings': screen = <Meetings />; break;
     case 'lists': screen = <Lists listId={arg} />; break;

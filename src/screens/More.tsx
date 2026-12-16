@@ -1,4 +1,4 @@
-import { Wallet, Plane, Video, ListChecks, StickyNote, ShieldAlert, Settings as Cog } from 'lucide-react';
+import { Plane, Video, ListChecks, StickyNote, ShieldAlert, Settings as Cog } from 'lucide-react';
 import { all, useStore } from '../lib/store';
 import { daysUntil } from '../lib/dates';
 import { COUNTRY } from '../lib/country';
@@ -7,12 +7,9 @@ import type { Country } from '../lib/types';
 
 export function More({ country }: { country: Country }) {
   useStore();
-  const month = new Date().toISOString().slice(0, 7);
-  const spent = all('expenses').filter((e) => e.spent_at.slice(0, 7) === month).reduce((s, e) => s + e.amount_aed, 0);
   const expiring = all('documents').filter((d) => d.expires_on && daysUntil(d.expires_on) <= 90).length;
   const upcoming = all('meetings').filter((m) => new Date(m.starts_at) > new Date()).length;
   const tiles = [
-    { href: '#money', label: 'Money', sub: `AED ${Math.round(spent).toLocaleString()} this month`, icon: Wallet, tone: 'violet' },
     { href: '#travel', label: 'Travel', sub: `In ${COUNTRY[country].name}`, icon: Plane, tone: 'blue' },
     { href: '#meetings', label: 'Meetings', sub: `${upcoming} coming up`, icon: Video, tone: 'blue' },
     { href: '#lists', label: 'Lists', sub: `${all('lists').length} ${all('lists').length === 1 ? 'list' : 'lists'}`, icon: ListChecks, tone: 'green' },

@@ -1,11 +1,10 @@
-// Capture: one line of speech or text → a task, reminder, expense, note, meeting or document.
+// Capture: one line of speech or text → a task, reminder, note, meeting or document.
 // Claude does the sorting (edge function "capture"). Offline or in demo mode a simple local parser
 // takes over so capture never fails.
 import type { Captured, Country, Repeat, Settings } from './types';
 import { addDays, daysUntil, fmtDay, fmtTime, todayISO } from './dates';
 import { callFunction } from './supabase';
 import { insert } from './store';
-import { toAED } from './rates';
 import { findJoinLink } from './links';
 
 /** For the first 2 weeks every captured item is confirmed; then he is asked once about auto-filing. */
@@ -26,10 +25,6 @@ export async function sortCapture(text: string, country: Country, now = new Date
 }
 
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-const CUR: [RegExp, string][] = [
-  [/\b(aed|dhs?|dirhams?)\b/i, 'AED'], [/\b(usd|dollars?|\$)/i, 'USD'], [/\b(sar|riyals?)\b/i, 'SAR'],
-  [/\b(eur|euros?|€)/i, 'EUR'], [/\b(lbp|lira|ll)\b/i, 'LBP'], [/\b(gbp|pounds?|£)/i, 'GBP'],
-];
 
 function parseDate(text: string, now: Date): { date: string | null; rest: string } {
   const t = todayISO(now);
@@ -71,14 +66,6 @@ const tidy = (s: string) => {
 /** Small rule-based sorter used when Claude is not reachable. */
 export function localSort(text: string, country: Country, now = new Date()): Captured {
   const raw = text.trim();
-  const amount = raw.match(/(?:^|\s|[$€£])(\d+(?:[.,]\d{1,2})?)\s*(aed|dhs?|dirhams?|usd|dollars?|sar|riyals?|eur|euros?|lbp|lira|gbp|pounds?)?\b/i);
-  const spentWords = /\b(spent|paid|bought|cost|lunch|dinner|coffee|taxi|careem|uber|groceries|fuel|petrol)\b/i;
-  if (amount && (spentWords.test(raw) || amount[2] || /[$€£]/.test(raw))) {
-    let currency = country === 'LB' ? 'USD' : country === 'KSA' ? 'SAR' : 'AED';
-    for (const [re, c] of CUR) if (re.test(raw)) { currency = c; break; }
-    const merchant = raw.match(/\b(?:at|from|on)\s+([A-Z][\w&' -]{1,30})/)?.[1]?.trim() ?? null;
-    return { type: 'expense', amount: Number(amount[1].replace(',', '.')), currency, merchant, category: null, country };
-  }
   const join = findJoinLink(raw);
   const { date, rest: r1 } = parseDate(raw, now);
   const { time, rest: r2 } = parseTime(r1);
@@ -109,9 +96,6 @@ export async function file(item: Captured, country: Country): Promise<string> {
     case 'reminder':
       await insert('tasks', { title: item.title, kind: item.type, due_date: item.due_date ?? null, due_time: item.due_time ?? null, repeat: item.repeat ?? 'none', pinned: false, shared_with: [], source: 'capture' });
       return item.type === 'task' ? 'Tasks' : 'Reminders';
-    case 'expense':
-      await insert('expenses', { amount: item.amount, currency: item.currency, amount_aed: toAED(item.amount, item.currency), country: item.country ?? country, merchant: item.merchant ?? null, category: item.category ?? null, spent_at: new Date().toISOString(), source: 'capture' });
-      return 'Money';
     case 'note':
       await insert('notes', { title: item.title, body: item.body, pinned: false });
       return 'Notes';
@@ -128,7 +112,6 @@ export function describe(item: Captured): { label: string; title: string; detail
   switch (item.type) {
     case 'task': case 'reminder':
       return { label: item.type === 'task' ? 'Task' : 'Reminder', title: item.title, detail: [item.due_date && fmtDay(item.due_date), item.due_time && fmtTime(item.due_time), item.repeat && item.repeat !== 'none' ? item.repeat : ''].filter(Boolean).join(' · ') || 'No date' };
-    case 'expense': return { label: 'Expense', title: `${item.currency} ${item.amount}`, detail: item.merchant ?? 'No merchant' };
     case 'note': return { label: 'Note', title: item.title, detail: item.body.slice(0, 80) };
     case 'meeting': return { label: 'Meeting', title: item.title, detail: new Date(item.starts_at).toLocaleString() };
     case 'document': return { label: 'Document', title: item.title, detail: item.tab };

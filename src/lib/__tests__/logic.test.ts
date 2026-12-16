@@ -85,10 +85,6 @@ describe('local capture fallback', async () => {
     const r = localSort('remind me to call the bank tomorrow at 10am', 'UAE', NOW) as any;
     expect(r).toMatchObject({ type: 'reminder', title: 'Call the bank', due_date: '2026-12-13', due_time: '10:00' });
   });
-  it('expenses with currency and country default', () => {
-    expect(localSort('spent 45 dhs at Carrefour', 'UAE', NOW)).toMatchObject({ type: 'expense', amount: 45, currency: 'AED', merchant: 'Carrefour' });
-    expect(localSort('paid 20 for lunch', 'LB', NOW)).toMatchObject({ type: 'expense', amount: 20, currency: 'USD' });
-  });
   it('meetings with join links', () => {
     expect(localSort('meeting with Sami friday 3pm https://zoom.us/j/123', 'UAE', NOW)).toMatchObject({ type: 'meeting', join_url: 'https://zoom.us/j/123' });
   });

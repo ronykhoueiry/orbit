@@ -1,7 +1,6 @@
 import { Plane, Clock, Wallet, FileText, CalendarPlus } from 'lucide-react';
 import { all, getSettings, saveSettings, useStore } from '../lib/store';
 import { COUNTRY, countryFromTimeZone, TAB_LABEL } from '../lib/country';
-import { fmtMoney, toAED } from '../lib/rates';
 import { fmtDay, fmtTime } from '../lib/dates';
 import { downloadICS } from '../lib/ics';
 import { Header, Section, Empty } from '../components/ui';
@@ -32,7 +31,7 @@ export function Travel({ country }: { country: Country }) {
           {c.name} {now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', timeZone: c.tz })}
           {country !== home && ` · ${COUNTRY[home].name} ${now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', timeZone: COUNTRY[home].tz })}`}</div></div></div>
         <div className="card row"><div className="dot violet"><Wallet size={18} /></div><div className="grow"><div style={{ fontWeight: 560 }}>Currency: {c.currency}</div><div className="small muted">
-          {c.currency === 'AED' ? 'New expenses default to AED' : `${fmtMoney(1, c.currency)} = ${fmtMoney(toAED(1, c.currency), 'AED')} · new expenses default to ${c.currency}`}</div></div></div>
+          {c.currency === 'AED' ? 'UAE dirham' : c.currency === 'USD' ? 'US dollars are used day to day' : 'Saudi riyal'}</div></div></div>
       </div>
 
       <Section title="Flights">

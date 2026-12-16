@@ -22,11 +22,6 @@ export function sampleData(): { [K in TableName]: TableRow[K][] } {
       { id: id('m2'), created_at: c, title: 'Weekly vendor call', starts_at: at(0, 16, 0), ends_at: at(0, 16, 30), join_url: 'https://zoom.us/j/1234567890', location: null, kind: 'meeting' },
       { id: id('m3'), created_at: c, title: 'DXB → BEY  ME 427', starts_at: at(9, 10, 15), ends_at: at(9, 12, 0), join_url: null, location: 'DXB Terminal 1', kind: 'flight' },
     ],
-    expenses: [
-      { id: id('e1'), created_at: c, amount: 42, currency: 'AED', amount_aed: 42, country: 'UAE', merchant: 'Carrefour', category: 'Groceries', spent_at: at(0, 9), source: 'sms' },
-      { id: id('e2'), created_at: c, amount: 18.5, currency: 'AED', amount_aed: 18.5, country: 'UAE', merchant: 'Careem', category: 'Transport', spent_at: at(-1, 19), source: 'sms' },
-      { id: id('e3'), created_at: c, amount: 25, currency: 'USD', amount_aed: 91.8, country: 'LB', merchant: 'Pharmacy', category: 'Health', spent_at: at(-6, 12), source: 'manual' },
-    ],
     notes: [
       { id: id('n1'), created_at: c, title: 'Warehouse ideas', body: 'Racking supplier shortlist, ask about lead times.', pinned: true },
     ],

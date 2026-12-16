@@ -5,10 +5,6 @@ project_id = "onhand"  # internal CLI id; the app is On It (project ref xkiyfosv
 site_url = "https://ronykhoueiry.github.io/orbit/"
 additional_redirect_urls = ["http://localhost:5173"]
 
-# MacroDroid posts bank texts with a per-person token, not a sign-in.
-[functions.bank-sms]
-verify_jwt = false
-
 # Called by pg_cron with a shared secret header.
 [functions.morning-summary]
 verify_jwt = false
