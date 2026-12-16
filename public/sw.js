@@ -1,5 +1,5 @@
-// Orbit service worker: offline shell + push notifications that open the app when tapped.
-const CACHE = 'orbit-v1';
+// On It service worker: offline shell + push notifications that open the app when tapped.
+const CACHE = 'onit-v1';
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html']).catch(() => {}))); });
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 
@@ -13,8 +13,8 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Orbit', {
-    body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: d.tag || 'onhand', data: { url: d.url || './#home' },
+  e.waitUntil(self.registration.showNotification(d.title || 'On It', {
+    body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: d.tag || 'onit', data: { url: d.url || './#home' },
   }));
 });
 

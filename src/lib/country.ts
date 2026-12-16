@@ -14,7 +14,7 @@ export function countryFromTimeZone(tz = Intl.DateTimeFormat().resolvedOptions()
   return null;
 }
 
-/** The country Orbit acts in right now: manual override, else time zone (KSA only once enabled), else home. */
+/** The country On It acts in right now: manual override, else time zone (KSA only once enabled), else home. */
 export function currentCountry(home: Country, override: Country | null, tz?: string): Country {
   if (override) return override;
   const c = countryFromTimeZone(tz);

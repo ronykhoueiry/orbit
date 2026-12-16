@@ -1,7 +1,7 @@
 // Docs vault lock using the phone's fingerprint or face unlock (WebAuthn platform authenticator).
 // This gates the Docs screen on this device; the files themselves are protected by sign-in and
 // row level security on the server, and served only through short-lived signed links.
-const CRED_KEY = 'onhand:vault:cred';
+const CRED_KEY = 'onit:vault:cred';
 const UNLOCK_MS = 5 * 60 * 1000; // stays open 5 minutes
 let unlockedAt = 0;
 
@@ -22,8 +22,8 @@ export async function enroll(name: string): Promise<boolean> {
   const cred = (await navigator.credentials.create({
     publicKey: {
       challenge: rand(),
-      rp: { name: 'Orbit' },
-      user: { id: rand(16), name: name || 'orbit', displayName: name || 'Orbit' },
+      rp: { name: 'On It' },
+      user: { id: rand(16), name: name || 'onit', displayName: name || 'On It' },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
       timeout: 60000,

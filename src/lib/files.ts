@@ -57,7 +57,7 @@ export async function addFile(file: File, opts: { tab?: DocTab; onedrive_url?: s
   if (reading?.kind === 'ticket' && reading.flights?.length) return addFlights(reading.flights, path, file.name);
   if (!reading && looksLikeTicket(file.name)) {
     await insert('documents', { title: file.name.replace(/\.[^.]+$/, ''), tab: 'Personal', category: 'ticket', file_name: file.name, file_path: path, aliases: ['ticket'] });
-    return 'Saved the ticket. Flight details are read automatically once Orbit is connected to Claude.';
+    return 'Saved the ticket. Flight details are read automatically once On It is connected to Claude.';
   }
   const tab = opts.tab ?? tabFromFileName(file.name);
   await insert('documents', {

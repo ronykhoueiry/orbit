@@ -1,4 +1,4 @@
-# Builds Orbit and publishes it to GitHub Pages on every push to main.
+# Builds On It and publishes it to GitHub Pages on every push to main.
 # Repository variables (Settings → Secrets and variables → Actions → Variables):
 #   none needed: the public Supabase address and key are in .env.production
 name: Deploy

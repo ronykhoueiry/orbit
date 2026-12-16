@@ -84,7 +84,7 @@ export function CaptureSheet({ text, country, onDone }: { text: string | null; c
               <div style={{ fontWeight: 600, marginBottom: 4 }}>Two weeks in. File automatically from now on?</div>
               <div className="small muted" style={{ marginBottom: 10 }}>You can change this any time in Settings.</div>
               <div className="row">
-                <button className="btn primary small" onClick={async () => { await saveSettings({ auto_file: true }); setAskOnce(false); toast('Orbit will file automatically'); }}>Yes, for good</button>
+                <button className="btn primary small" onClick={async () => { await saveSettings({ auto_file: true }); setAskOnce(false); toast('On It will file automatically'); }}>Yes, for good</button>
                 <button className="btn soft small" onClick={async () => { await saveSettings({ auto_file: false }); setAskOnce(false); }}>Keep asking</button>
               </div>
             </div>

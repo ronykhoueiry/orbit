@@ -1,5 +1,5 @@
 // Live exchange rates (base AED), cached for 6 hours. Free source, no key needed.
-const KEY = 'onhand:rates:v1';
+const KEY = 'onit:rates:v1';
 const TTL = 6 * 3600 * 1000;
 
 // Fallbacks so money still works offline. AED is pegged to USD (3.6725); SAR to USD (3.75).

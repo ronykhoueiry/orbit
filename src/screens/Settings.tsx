@@ -36,7 +36,7 @@ export function Settings({ theme, setTheme }: { theme: string; setTheme: (t: str
             <button className="btn primary small" disabled={!pushReady()} onClick={async () => { const r = await enablePush(); toast(r === 'on' ? 'Notifications on' : r === 'denied' ? 'Notifications blocked in browser settings' : 'Not available yet'); }}>Turn on</button>
             <button className="btn soft small" onClick={() => testNotification(summaryLine(all('tasks'), all('documents'), all('meetings')))}>Preview</button>
           </div>
-          {!pushReady() && <p className="small muted" style={{ marginBottom: 0 }}>Push notifications start working once Orbit is connected to Supabase.</p>}
+          {!pushReady() && <p className="small muted" style={{ marginBottom: 0 }}>Push notifications start working once On It is connected to Supabase.</p>}
         </div>
       </Section>
 
@@ -74,7 +74,7 @@ export function Settings({ theme, setTheme }: { theme: string; setTheme: (t: str
       <div className="spacer" />
       {supabase && <button className="btn soft block" onClick={() => supabase!.auth.signOut()}><LogOut size={18} />Sign out {email && `(${email})`}</button>}
       {demoMode && <button className="btn soft block" onClick={() => { resetDemo(); toast('Sample data restored'); }}><RotateCcw size={18} />Reset sample data</button>}
-      <p className="small muted center" style={{ marginTop: 18 }}>Orbit 0.1</p>
+      <p className="small muted center" style={{ marginTop: 18 }}>On It 0.1</p>
     </div>
   );
 }

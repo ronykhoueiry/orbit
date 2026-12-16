@@ -7,7 +7,7 @@ export const voiceSupported = !!SR;
 /** Why listening stopped without words, in plain language (null when there is nothing to say). */
 export function voiceErrorText(code: string | null): string | null {
   if (!code || code === 'aborted') return null;
-  if (code === 'not-allowed' || code === 'service-not-allowed') return 'Orbit can\'t use the microphone. In Chrome: ⋮ → Settings → Site settings → Microphone, and allow this site.';
+  if (code === 'not-allowed' || code === 'service-not-allowed') return 'On It can\'t use the microphone. In Chrome: ⋮ → Settings → Site settings → Microphone, and allow this site.';
   if (code === 'no-speech') return 'I didn\'t hear anything. Try again and speak after the beep.';
   if (code === 'network') return 'Speech needs an internet connection. Try again or type instead.';
   if (code === 'audio-capture') return 'No microphone found.';

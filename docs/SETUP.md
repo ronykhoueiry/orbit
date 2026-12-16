@@ -1,4 +1,4 @@
-# Setting up Orbit
+# Setting up On It
 
 ## Done by Claude (no action needed)
 - Supabase project **onhand** (free plan, Frankfurt, ref `xkiyfosvygxquqhgpjaq`).

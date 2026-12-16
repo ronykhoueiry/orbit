@@ -1,5 +1,5 @@
-# Supabase CLI config for Orbit (only the parts that differ from defaults).
-project_id = "onhand"  # Supabase project keeps its original name
+# Supabase CLI config for On It (only the parts that differ from defaults).
+project_id = "onhand"  # internal CLI id; the app is On It (project ref xkiyfosvygxquqhgpjaq)
 
 [auth]
 site_url = "https://ronykhoueiry.github.io/orbit/"

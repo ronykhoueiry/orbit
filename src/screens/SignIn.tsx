@@ -15,7 +15,7 @@ export function SignIn() {
     <div className="screen" style={{ display: 'grid', placeItems: 'center', minHeight: '90dvh' }}>
       <div style={{ width: '100%', maxWidth: 360 }}>
         <img src="icons/icon.svg" width={64} height={64} alt="" style={{ display: 'block', margin: '0 auto 18px', borderRadius: 18 }} />
-        <h1 className="center" style={{ margin: '0 0 6px', fontSize: 28 }}>Orbit</h1>
+        <h1 className="center" style={{ margin: '0 0 6px', fontSize: 28 }}>On It</h1>
         <p className="center muted" style={{ marginTop: 0 }}>Everything you need, on hand.</p>
         {sent ? <div className="card center">Check your email and tap the sign-in link.</div> : <>
           <div className="field"><input type="email" inputMode="email" autoComplete="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} /></div>

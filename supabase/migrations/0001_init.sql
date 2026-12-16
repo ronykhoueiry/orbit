@@ -1,4 +1,4 @@
--- Orbit schema. Every row belongs to one signed-in person (user_id defaults to auth.uid()),
+-- On It schema. Every row belongs to one signed-in person (user_id defaults to auth.uid()),
 -- and row level security makes each table private to its owner.
 
 create extension if not exists pgcrypto;

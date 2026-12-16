@@ -25,10 +25,10 @@ import { SignIn } from './screens/SignIn';
 import { Mic } from 'lucide-react';
 
 function useTheme() {
-  const [theme, setTheme] = useState(() => localStorage.getItem('onhand:theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  const [theme, setTheme] = useState(() => localStorage.getItem('onit:theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem('onhand:theme', theme);
+    localStorage.setItem('onit:theme', theme);
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'dark' ? '#0e1310' : '#f5f7f5');
   }, [theme]);
   return [theme, setTheme] as const;

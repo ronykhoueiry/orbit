@@ -10,8 +10,8 @@ import { todayISO } from './dates';
 
 type Data = { [K in TableName]: TableRow[K][] };
 const TABLES: TableName[] = ['tasks', 'meetings', 'expenses', 'notes', 'lists', 'list_items', 'documents'];
-const LS_KEY = 'onhand:data:v1';
-const LS_SETTINGS = 'onhand:settings:v1';
+const LS_KEY = 'onit:data:v1';
+const LS_SETTINGS = 'onit:settings:v1';
 
 // Storage can be missing or throw (private mode, sandboxed previews): never let that break the app.
 const ls = {

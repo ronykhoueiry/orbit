@@ -8,7 +8,7 @@ import { go, toast } from '../components/ui';
 const KIND_ICON = { document: FileText, task: CheckCircle2, note: StickyNote, meeting: Video };
 
 export function Ask({ pending, onPendingUsed, onCapture }: { pending: string | null; onPendingUsed: () => void; onCapture: (text: string) => void }) {
-  const [turns, setTurns] = useState<Turn[]>(() => JSON.parse(sessionStorage.getItem('onhand:ask') || '[]'));
+  const [turns, setTurns] = useState<Turn[]>(() => JSON.parse(sessionStorage.getItem('onit:ask') || '[]'));
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
@@ -16,7 +16,7 @@ export function Ask({ pending, onPendingUsed, onCapture }: { pending: string | n
   const fileInput = useRef<HTMLInputElement>(null);
   const end = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { sessionStorage.setItem('onhand:ask', JSON.stringify(turns.slice(-30))); end.current?.scrollIntoView({ behavior: 'smooth' }); }, [turns]);
+  useEffect(() => { sessionStorage.setItem('onit:ask', JSON.stringify(turns.slice(-30))); end.current?.scrollIntoView({ behavior: 'smooth' }); }, [turns]);
   useEffect(() => { if (pending) { onPendingUsed(); void send(pending); } }, [pending]);
 
   async function send(q: string) {
@@ -61,7 +61,7 @@ export function Ask({ pending, onPendingUsed, onCapture }: { pending: string | n
           <div className="card tint-green" style={{ marginBottom: 14 }}>
             <div className="row" style={{ alignItems: 'flex-start' }}>
               <Sparkles size={20} style={{ color: 'var(--green)', marginTop: 2 }} />
-              <div className="small">Ask about anything in Orbit, or just say what to add. Claude only sees what's in this app. Hold the green button anywhere to speak.</div>
+              <div className="small">Ask about anything in On It, or just say what to add. Claude only sees what's in this app. Hold the green button anywhere to speak.</div>
             </div>
           </div>
           <div className="suggest">
